@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The dark lighthouse</title>
-<meta name="claude:search" content="A 2D top-down adventure game in the browser. You walk a small keeper in a red coat across fourteen illustrated screens such as a beach, a frozen lake, an ant hill and a harbour, solving a puzzle on each to open the next path and relight a lighthouse. Boulder pushing, ice sliding, mirrors, a riddle and a number lock. Part two adds eight logic riddles on a glass island. Playable in German and English. Similar to a tiny Zelda-style puzzle quest.">
+<meta name="claude:search" content="A 2D top-down adventure game in the browser. You walk a small keeper in a red coat across more than twenty illustrated screens such as a beach, a frozen lake, an ant hill and a harbour, solving a puzzle on each to open the next path and relight a lighthouse. Boulder pushing, ice sliding, mirrors, a riddle and a number lock. Parts two and three add sixteen logic riddles on two more islands. Playable in German and English. Similar to a tiny Zelda-style puzzle quest.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Andika:wght@400;700&display=swap">
 <style>
@@ -32,7 +32,7 @@ canvas{display:block;touch-action:none;width:100%;height:100%}
 #fade{position:absolute;inset:0;background:#0b262b;opacity:0;transition:opacity .14s;pointer-events:none}
 </style>
 <header>
-  <div><h2 id="place" data-t>The dark lighthouse</h2><p id="goal" data-t>Two adventures full of riddles</p></div>
+  <div><h2 id="place" data-t>The dark lighthouse</h2><p id="goal" data-t>Three adventures full of riddles</p></div>
   <div id="bag"></div>
   <nav><button id="reset" hidden data-t>Reset boulders</button><button id="journal" data-t>Journal</button><button id="hint" data-t>Hint</button><button id="sound" aria-pressed="true">Sound on</button><button id="lang" lang="de">Deutsch</button></nav>
 </header>
@@ -55,9 +55,14 @@ canvas{display:block;touch-action:none;width:100%;height:100%}
 #panel table{border-collapse:collapse;font-size:18px;text-align:left}#panel td{padding:5px 18px;border-bottom:1px solid #35646a}
 #wall{display:grid;grid-template-columns:20px repeat(3,66px);gap:4px 5px;align-items:center}#wall svg{display:block;width:100%;height:42px;border-radius:4px}#wall span{opacity:.72}#panel #wall button{padding:0;min-height:46px;background:none;border:2px solid var(--foam);border-radius:6px}
 #net{width:min(94vw,560px,78vh);flex:none;fill:none}#net g{cursor:pointer}#net g:focus-visible{outline:2px solid #fff}
+#line{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#line div{display:grid;gap:2px;justify-items:center}#line i{font-style:normal;font-size:14px;color:var(--dim)}#line span{width:74px;height:46px;border:2px dashed #4d8088;border-radius:6px}#line .crate{min-width:74px;padding:0 8px}
+.photo{display:flex;gap:6px;background:var(--foam);color:#27323f;padding:14px 18px 10px;border-radius:4px}.photo svg{width:76px;display:block}.big{font-size:20px}
+.grid{display:grid;gap:5px;place-items:center;font-size:17px}.g4{grid-template-columns:46px repeat(4,62px)}.g5{grid-template-columns:20px repeat(5,46px)}#panel .g4 button{padding:2px;width:62px;height:48px}.g4 button svg{width:44px;display:block;margin:auto}#panel .g4 button.all{background:none;border:2px solid #2d6770;font-size:17px;height:44px}#panel .g4 button.all:nth-child(5n+1){width:44px}#panel .g4 button[aria-pressed=true]{outline:3px solid #f0c55a}
+.px,#panel button.px{width:46px;height:46px;min-height:0;min-width:0;padding:0;border-radius:4px;background:#e9e4f6!important}.px.on,#panel button.px.on{background:#5b4fa0!important}
+#net.bot{width:min(86vw,370px,42vh)}#prog{display:flex;gap:6px;align-items:center}#prog span{width:46px;height:46px;border:2px dashed #4d8088;border-radius:8px}#panel #prog button{width:46px;padding:0;color:#17303a;background:#ffd35c}#panel #prog button.now{background:#fff;outline:3px solid var(--coat)}.ci{width:24px;height:24px;flex:none;display:block;margin:auto}.cmds button{display:flex;gap:8px;align-items:center;font-size:15px}
 #win{display:grid;grid-template-columns:22px repeat(4,50px);gap:7px;place-items:center;font-size:18px}#panel #win button{width:50px;height:50px;padding:0;border-radius:16px 16px 4px 4px;background:#1d4b57;border:2px solid #5fb9bd}#panel #win button[aria-pressed=true]{background:#ffd35c;border-color:#fff3b0}
 #notes.two{display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:4px 22px;font-size:15px}#notes{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}#notes li{display:flex;gap:10px;align-items:center}#notes svg{width:26px;height:26px;flex:none}
-@media(max-width:560px){#talk{font-size:15px;padding:8px 12px;line-height:1.35}#title{gap:8px;padding:4%}#title p{display:none}#parts button{min-height:46px;font-size:16px}#frame{overflow:visible}canvas,#fade,#title{border-radius:14px}#panel,#end{position:fixed;z-index:2;background:#0f3036}}
+@media(max-width:560px){#talk{font-size:15px;padding:8px 12px;line-height:1.35}#title{gap:8px;padding:4%}#title p,#title h1{display:none}#parts button{min-height:46px;font-size:16px}#frame{overflow:visible}canvas,#fade,#title{border-radius:14px}#panel,#end{position:fixed;z-index:2;background:#0f3036}}
 </style>
 <main id="stage"><div id="frame">
   <canvas id="c" aria-label="Game world. Use arrow keys to walk and E to interact."></canvas>
@@ -66,10 +71,10 @@ canvas{display:block;touch-action:none;width:100%;height:100%}
   <div id="panel" class="over" hidden></div>
   <div id="title" class="over">
     <h1 data-t>The dark lighthouse</h1>
-    <p data-t>The lamp on the headland has gone out. Take Wick across the island and light it again. Then a second island is waiting.</p>
-    <div id="parts"><button class="go" id="start"></button><button class="go" id="start2"></button></div>
+    <p data-t>The lamp on the headland has gone out. Take Wick across the island and light it again. Then two more islands are waiting.</p>
+    <div id="parts"><button class="go" id="start"></button><button class="go" id="start2"></button><button class="go" id="start3"></button></div>
   </div>
-  <div id="end" class="over" hidden><h2 id="endt" data-t>The lamp is lit</h2><p id="score"></p><p id="credit" hidden><span data-t>Puzzle ideas loosely based on Informatik-Biber 2026 (SVIA). Part two may be shared under the same licence, but not sold:</span> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>, <a href="https://www.informatik-biber.ch">informatik-biber.ch</a></p><div class="row"><button class="go" id="two" data-t>On to part two</button><button id="stay" data-t>Keep exploring</button><button id="replay" data-t>New game</button></div></div>
+  <div id="end" class="over" hidden><h2 id="endt" data-t>The lamp is lit</h2><p id="score"></p><p id="credit" hidden><span data-t>Puzzle ideas loosely based on Informatik-Biber (SVIA, BWINF). This part may be shared under the same licence, but not sold:</span> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>, <a href="https://www.informatik-biber.ch">informatik-biber.ch</a></p><div class="row"><button class="go" id="two" data-t>On to part two</button><button id="stay" data-t>Keep exploring</button><button id="replay" data-t>New game</button></div></div>
 </div></main>
 <style>
 footer{padding:16px 16px 12px;text-align:center;color:var(--dim);font-size:15px}footer p{margin:0}
@@ -95,11 +100,13 @@ footer{padding:16px 16px 12px;text-align:center;color:var(--dim);font-size:15px}
  V thorns  i ice  # rock or ruin wall  P pillar  D ruin door  L ladder  K tower  O tower door */
 /* ---------- Languages. English is the key, German the value; {x} is filled in. ---------- */
 const DE={
- 'The dark lighthouse':'Der dunkle Leuchtturm','Two adventures full of riddles':'Zwei Abenteuer voller Rätsel',
- 'The lamp on the headland has gone out. Take Wick across the island and light it again. Then a second island is waiting.':'Die Lampe auf der Landspitze ist erloschen. Führe Wick über die Insel und bring sie wieder zum Leuchten. Danach wartet eine zweite Insel.',
- 'Start walking':'Loslaufen','Continue':'weiterspielen','Part 1: The dark lighthouse':'Teil 1: Der dunkle Leuchtturm','Part 2: The glass island':'Teil 2: Die Glasinsel','On to part two':'Weiter zu Teil 2','Title page':'Zur Titelseite','Restart this part':'Diesen Teil neu starten','Really start again?':'Wirklich neu anfangen?','Your progress in this part will be deleted.':'Dein Spielstand in diesem Teil wird gelöscht.','Keep playing':'Weiterspielen','Start again':'Neu anfangen','Two lights over the sea':'Zwei Lichter über dem Meer',
+ 'The dark lighthouse':'Der dunkle Leuchtturm','Three adventures full of riddles':'Drei Abenteuer voller Rätsel',
+ 'The lamp on the headland has gone out. Take Wick across the island and light it again. Then two more islands are waiting.':'Die Lampe auf der Landspitze ist erloschen. Führe Wick über die Insel und bring sie wieder zum Leuchten. Danach warten noch zwei weitere Inseln.',
+ 'Start walking':'Loslaufen','Continue':'weiterspielen','Part 1: The dark lighthouse':'Teil 1: Der dunkle Leuchtturm','Part 2: The glass island':'Teil 2: Die Glasinsel','On to part two':'Weiter zu Teil 2','On to part three':'Weiter zu Teil 3','Part 3: The island of stars':'Teil 3: Die Sterneninsel','Three lights and a constellation':'Drei Lichter und ein Sternbild','Start over':'Von vorn',
+ 'The dome is open, and a new constellation is shining: a small keeper with a lantern. Wick took {n} steps and {t} to get here.':'Die Kuppel ist offen, und am Himmel leuchtet ein neues Sternbild: ein kleiner Wärter mit einer Laterne. Wick hat dafür {n} Schritte und {t} gebraucht.',
+ 'Where our two lights cross, a third island has come out of the fog.':'Dort, wo sich unsere zwei Lichter kreuzen, ist eine dritte Insel aus dem Nebel aufgetaucht.','They say there is an observatory at the top. But first I have to get across these bridges.':'Ganz oben soll eine Sternwarte stehen. Aber zuerst muss ich über diese Stege.','These riddles are harder. Fetch plenty of paper, and take turns thinking!':'Diese Rätsel sind schwieriger. Holt genug Papier und denkt ruhig gemeinsam nach!','Title page':'Zur Titelseite','Restart this part':'Diesen Teil neu starten','Really start again?':'Wirklich neu anfangen?','Your progress in this part will be deleted.':'Dein Spielstand in diesem Teil wird gelöscht.','Keep playing':'Weiterspielen','Start again':'Neu anfangen','Two lights over the sea':'Zwei Lichter über dem Meer',
  'The glass tower shines in every colour, and across the water the lighthouse blinks back. Wick took {n} steps and {t} to get here.':'Der gläserne Turm leuchtet in allen Farben, und von drüben blinkt der Leuchtturm zurück. Wick hat dafür {n} Schritte und {t} gebraucht.',
- 'Puzzle ideas loosely based on Informatik-Biber 2026 (SVIA). Part two may be shared under the same licence, but not sold:':'Rätselideen frei nach dem Informatik-Biber 2026 (SVIA). Teil 2 darf unter derselben Lizenz weitergegeben, aber nicht verkauft werden:',
+ 'Puzzle ideas loosely based on Informatik-Biber (SVIA, BWINF). This part may be shared under the same licence, but not sold:':'Rätselideen frei nach dem Informatik-Biber (SVIA, BWINF). Dieser Teil darf unter derselben Lizenz weitergegeben, aber nicht verkauft werden:',
  'Since our lamp came back on, you can see a second island at night. And I’ve just landed on it.':'Seit unsere Lampe wieder brennt, sieht man nachts eine zweite Insel. Und genau da bin ich jetzt gelandet.','The only way up leads through this ant hill. I should read the sign first.':'Der einzige Weg hinauf führt durch diesen Ameisenhügel. Zuerst lese ich mal das Schild.','Tip: have paper and a pencil ready. My journal won’t remember everything.':'Tipp: Leg Papier und Bleistift bereit. Mein Tagebuch merkt sich nicht alles.','New game':'Neues Spiel','Keep exploring':'Weiter erkunden','The lamp is lit':'Die Lampe brennt',
  'Reset boulders':'Felsen zurücksetzen','Journal':'Tagebuch','Hint':'Tipp','Sound on':'Ton an','Sound off':'Ton aus','Interact':'Aktion','Next':'Weiter','Close':'Schliessen',
  'Arrow keys or WASD to walk, E or space to interact. You can also click where you want to go.':'Laufen mit den Pfeiltasten oder WASD, Aktion mit E oder der Leertaste. Du kannst auch dorthin klicken, wo du hinwillst.',
@@ -116,7 +123,7 @@ const DE={
  'Cross the ice to the west':'Überquere das Eis nach Westen','Reach the thing shining on the ice':'Erreiche das, was auf dem Eis glitzert','The west door is open':'Die Tür im Westen ist offen','Guide the light into the sleeping eye':'Lenke das Licht in das schlafende Auge','Something is missing from the empty stand':'Auf dem leeren Sockel fehlt etwas','Open the lighthouse door':'Öffne die Tür des Leuchtturms',
  // signs
  'The headland path is closed. Go east, then north, then west again.':'Der Weg zur Landspitze ist gesperrt. Geh nach Osten, dann nach Norden, dann wieder nach Westen.','Mind the bridge. There isn’t one.':'Achtung, Brücke. Es gibt nämlich keine.',
- 'Three stones, three hollows, one gate.':'Drei Felsen, drei Mulden, ein Tor.','Push gently. There is nothing here to pull with.':'Mit Bedacht schieben. Ziehen geht hier nicht.',
+ 'Three stones, three hollows, one gate.':'Drei Felsen, drei Mulden, ein Tor.','If a boulder gets stuck, use the “Reset boulders” button at the top. You can do that as often as you like.':'Steckt ein Felsen fest, hilft oben der Knopf «Felsen zurücksetzen». Du darfst ihn so oft benutzen, wie du willst.','Push gently. There is nothing here to pull with.':'Mit Bedacht schieben. Ziehen geht hier nicht.',
  'The fish was awake before there was any land to stand on.':'Der Fisch war schon wach, als es noch gar kein Land gab.','The fox has never been first to anything. It only follows the hare.':'Der Fuchs war noch nie irgendwo der Erste. Er läuft nur dem Hasen nach.','The owl slept through it all and woke last.':'Die Eule hat alles verschlafen und ist als Letzte aufgewacht.','Ring the stones as the forest woke, and the thorns will let you by.':'Lass die Steine erklingen, wie der Wald erwacht ist, dann lassen dich die Dornen durch.',
  'No grip on the ice. Once you go, you go until something stops you.':'Auf dem Eis gibt es keinen Halt. Wer losrutscht, rutscht, bis ihn etwas aufhält.','Something is shining out there on a patch of snow.':'Da draussen glitzert etwas auf einem Fleck Schnee.',
  'The light only has to reach the sleeping eye.':'Das Licht muss nur das schlafende Auge erreichen.','Turn the mirrors. Fill the empty stand.':'Dreh die Spiegel. Füll den leeren Sockel.',
@@ -164,7 +171,7 @@ const CLUE=['As many as the arms of a snowflake.','As many as the legs of a spid
 const ENTS=[
  {r:'beach',x:8,y:4,k:'otter'},{r:'beach',x:4,y:4,k:'sign',t:['The headland path is closed. Go east, then north, then west again.','Mind the bridge. There isn’t one.']},
  {r:'beach',x:13,y:3,k:'tablet',n:0},{r:'beach',x:1,y:6,k:'boat'},
- {r:'meadow',x:1,y:6,k:'sign',t:['Three stones, three hollows, one gate.','Push gently. There is nothing here to pull with.']},
+ {r:'meadow',x:1,y:6,k:'sign',t:['Three stones, three hollows, one gate.','Push gently. There is nothing here to pull with.','If a boulder gets stuck, use the “Reset boulders” button at the top. You can do that as often as you like.']},
  {r:'wood',x:7,y:4,k:'sign',t:['The fish was awake before there was any land to stand on.','The fox has never been first to anything. It only follows the hare.','The owl slept through it all and woke last.','Ring the stones as the forest woke, and the thorns will let you by.']},
  {r:'wood',x:3,y:4,k:'bell',b:'hare'},{r:'wood',x:11,y:4,k:'bell',b:'owl'},{r:'wood',x:5,y:8,k:'bell',b:'fish'},{r:'wood',x:9,y:6,k:'bell',b:'fox'},{r:'wood',x:13,y:8,k:'tablet',n:1},
  {r:'ice',x:8,y:8,k:'sign',t:['No grip on the ice. Once you go, you go until something stops you.','Something is shining out there on a patch of snow.']},
@@ -228,7 +235,7 @@ ENTS.push(
  ...PEOPLE.map((p,i)=>({r:'village',x:[5,9,12][i%3],y:i<3?3:7,k:'hut',i})),
  {r:'tiles',x:7,y:1,k:'mosaic'},{r:'tiles',x:10,y:7,k:'shard',n:4},{r:'tiles',x:4,y:3,k:'sign',t:[D('From one row to the next, exactly one tile changes.','Von einer Reihe zur nächsten ändert sich genau ein Plättli.'),D('And no row appears twice. The tiler was very proud of that.','Und keine Reihe kommt zweimal vor. Darauf war der Plattenleger sehr stolz.')]},
  ...NODE.map(([x,y],i)=>({r:'garden',x,y,k:i?'fountain':'pump',i})),{r:'garden',x:12,y:1,k:'shard',n:5},{r:'garden',x:12,y:3,k:'sign',t:[D('There are 18 metres of pipe left. That is enough for every fountain, if you’re clever about it.','Es sind noch 18 Meter Rohr da. Das reicht für alle Brunnen, wenn du es klug anstellst.')]},
- ...[4,6,8,10].map((x,i)=>({r:'barrels',x,y:5,k:'barrel',i})),{r:'barrels',x:3,y:2,k:'shard',n:6},{r:'barrels',x:12,y:3,k:'sign',t:[D('Beware of the marten! It hides in one of the four barrels.','Achtung, Marder! Er sitzt in einem der vier Fässer.'),D('Each time you look into a barrel, it slips into the barrel right next to its own. It never stays put.','Immer wenn du in ein Fass schaust, schlüpft er in ein Fass direkt neben seinem. Er bleibt nie sitzen.'),D('Luck won’t help. There is an order that always catches it.','Glück hilft hier nicht. Es gibt eine Reihenfolge, die ihn immer erwischt.')]},
+ ...[4,6,8,10].map((x,i)=>({r:'barrels',x,y:5,k:'barrel',i})),{r:'barrels',x:3,y:2,k:'shard',n:6},{r:'barrels',x:12,y:3,k:'sign',t:[D('Beware of the marten! It hides in one of the four barrels.','Achtung, Marder! Er sitzt in einem der vier Fässer.'),D('Each time you look into a barrel, it slips into the barrel right next to its own. It never stays put.','Immer wenn du in ein Fass schaust, schlüpft er in ein Fass direkt neben seinem. Er bleibt nie sitzen.'),D('Look as often as you like, you never have to start over. There is an order that always catches it.','Du darfst so oft schauen, wie du willst, und musst nie neu anfangen. Es gibt eine Reihenfolge, die ihn immer erwischt.')]},
  {r:'glass',x:11,y:5,k:'shard',n:7},{r:'glass',x:9,y:4,k:'sign',t:[D('The tower has 16 windows: rows 1 to 4 from top to bottom, columns A to D from left to right.','Der Turm hat 16 Fenster: Zeilen 1 bis 4 von oben nach unten, Spalten A bis D von links nach rechts.'),D('Eight panes of glass across the island say how many windows shine in each row and column.','Acht Glasscheiben auf der Insel verraten, wie viele Fenster in jeder Zeile und Spalte leuchten.')]}
 );
 Object.assign(HINTS,{
@@ -241,17 +248,85 @@ Object.assign(HINTS,{
  barrels:s=>s.f.marten?[D('The marten is caught. Go on to the west, or let down the ladder in the south.','Der Marder ist gefangen. Geh weiter nach Westen oder lass im Süden die Leiter hinunter.')]:[D('Draw four circles and cross out where it can’t be. Then work out where it could have gone.','Zeichne vier Kreise und streich weg, wo er nicht sein kann. Überleg dann, wohin er geschlüpft sein könnte.'),D('From barrel 1 it can only go to barrel 2, and from barrel 4 only to barrel 3. You never need to look in 1 or 4.','Von Fass 1 kann er nur in Fass 2, von Fass 4 nur in Fass 3. In 1 und 4 musst du nie schauen.'),D('Look in barrels 2, 3, 3, 2.','Schau in die Fässer 2, 3, 3, 2.')],
  glass:s=>s.f.lit?[D('Both lights are burning. Walk anywhere you like.','Beide Lichter brennen. Geh, wohin du willst.')]:[D('Rows 1 to 4 are in your journal. You had to note the columns yourself: A is at the harbour, B in the village, C in the garden, D right here.','Die Zeilen 1 bis 4 stehen im Tagebuch. Die Spalten musstest du selbst notieren: A ist im Hafen, B im Dorf, C im Garten, D gleich hier.'),D('Start with the row and the column where all four windows shine. Then see which numbers are already used up.','Beginn mit der Zeile und der Spalte, in denen alle vier Fenster leuchten. Schau dann, welche Zahlen schon erreicht sind.'),D('Row 1: A and C. Row 2: all. Row 3: only C. Row 4: A, C and D.','Zeile 1: A und C. Zeile 2: alle. Zeile 3: nur C. Zeile 4: A, C und D.')]
 });
-const GATES={'=':'bridge',G:'gate',V:'thorns',D:'door',L:'ladder',X:'sled',Z:'pass',Y:'key',Q:'water',N:'marten'};
+/* ==================== Part three: The island of stars ==================== */
+// Bridges as pairs of islands (column,row). A bridge listed in ONEWAY starts at the island named there.
+const BR=['00-10','20-30','30-40','01-11','11-21','21-31','31-41','02-12','22-32','32-42','00-01','01-02','10-11','11-12','20-21','21-22','40-41','41-42'].map(t=>t.split('-').map(q=>[...q].map(Number)));
+const ONEWAY={13:'11',8:'22',2:'40',9:'32',15:'21',5:'21'};
+const BPATH='rdluurdrrrullddrru';
+const fogMap=(()=>{const m=[...Array(10)].map(()=>Array(15).fill('w'));for(let c=0;c<5;c++)for(let r=0;r<3;r++)m[2+3*r][1+3*c]=':';for(const[[a,b],[c,d]]of BR)for(const k of[1,2])m[2+3*b+(d-b)*k][1+3*a+(c-a)*k]='b';m[5][0]=':';m[5][14]='J';return m.map(r=>r.join(''))})();
+const bridgeAt=(x,y)=>BR.findIndex(([[a,b],[c,d]])=>[1,2].some(k=>1+3*a+(c-a)*k===x&&2+3*b+(d-b)*k===y));
+Object.assign(ROOMS,{
+ fog:{name:D('Fog bridges','Nebelstege'),at:[40,1],ground:['#5f8f9c','#3c6a80'],leaf:['#4a8a78','#2f6660','#86b89a'],night:.16,map:fogMap},
+ school:{name:D('Owl school','Eulenschule'),at:[41,1],ground:['#a9a0c4','#877fa9'],leaf:['#5a5f94','#40457a','#c9c0e0'],night:.18,map:[
+ '^^^^^^^L^^^^^^^','^^^^^^^L^^^^^^^','T.............T','T.............T','T.............T','..............1','T.............T','T.............T','T.............T','TTTTTTTTTTTTTTT']},
+ field:{name:D('Molehill field','Maulwurfsfeld'),at:[42,1],ground:['#9fb07a','#7a905f'],leaf:['#4d7a63','#35594f','#bccb8e'],night:.24,map:[
+ 'TTTTTTTTTTTTTTT','T.............T','T.............T','T.............T','T.............T','..............2','T.............T','T.............T','T.............T','TTTTTTTTTTTTTTT']},
+ pond:{name:D('Frog pond','Froschteich'),at:[43,1],ground:['#7fa47a','#5a8068'],leaf:['#2f6a5c','#1f4c49','#9cc08a'],night:.3,map:[
+ 'TTTTTTT.TTTTTTT','THHHHHH3HHHHHHT','T.............T','T...~~~~~~....T','T...~~~~~~....T','....~~~~~~....T','T...~~~~~~....T','T...~~~~~~....T','T.............T','TTTTTTTTTTTTTTT']},
+ court:{name:D('Raven court','Rabenhof'),at:[43,0],ground:['#8c8fa8','#6b6f8c'],leaf:['#4d4f72','#393b5a','#a3a6c0'],night:.42,map:[
+ '###############','#.............#','#.............#','#.............#','5.............#','#.............#','#.............#','#.............#','#.............#','#######.#######']},
+ robots:{name:D('Robot garden','Robotergarten'),at:[42,0],ground:['#a3bf8a','#7d9f78'],leaf:['#3d7a78','#2a5760','#c2d9a2'],night:.26,map:[
+ 'TTTTTTTTTTTTTTT','T.............T','T.............T','T.............T','6..............','T.............T','T.............T','T.............T','T.............T','TTTTTTTTTTTTTTT']},
+ shadow:{name:D('Shadow yard','Schattenhof'),at:[41,0],ground:['#9a88a8','#76688c'],leaf:['#514a78','#3a355c','#b8a6c8'],night:.36,map:[
+ 'TTTTTTTTTTTTTTT','T.............T','T.............T','T.............T','7..............','T.............T','T.............T','T.............T','T.............T','^^^^^^^L^^^^^^^']},
+ stars:{name:D('Observatory','Sternwarte'),at:[40,0],ground:['#6d86a0','#4c6484'],leaf:['#34547c','#253d60','#89a5c0'],night:.55,map:[
+ 'wwwwwKKKwwwwwww','ww...KKK....www','w....KKK......w','w....KOK......T','w..............','w.............T','ww...........TT','ww..........TTT','www.........^^^','^^^^^^^^^^^^^^^']}
+});
+const OWLS=[['Ada','#d8573f'],['Cleo','#e0a53a'],['Emil','#5b9a5f'],['Fina','#4a90b8'],['Gustav','#8a68b5'],['Hedi','#d07fa0'],['Karl','#8a7a66']];
+const SEATS=[6,0,3,1,5,2,4]; // Karl, Ada, Fina, Cleo, Hedi, Emil, Gustav
+const PHOTOS=[{o:[3,0,6],b:true},{o:[3,1,5],b:false},{o:[4,2,5],b:true}];
+const STAR=[D('Frog','Frosch'),D('Owl','Eule'),D('Fish','Fisch'),D('Raven','Rabe'),D('Otter','Otter'),D('Hare','Hase'),D('Fox','Fuchs')],SKY=[0,1,2,3,4,5,6];
+const PLAQUES=[
+ [1,D('The Otter rises before the Hare.','Der Otter geht vor dem Hasen auf.')],[0,D('The Frog rises before the Owl.','Der Frosch geht vor der Eule auf.')],
+ [1,D('The Raven rises after the Fish.','Der Rabe geht nach dem Fisch auf.')],[0,D('The Fox rises after the Hare.','Der Fuchs geht nach dem Hasen auf.')],
+ [1,D('The Owl rises before the Fish.','Die Eule geht vor dem Fisch auf.')],[1,D('The Frog rises before the Fox.','Der Frosch geht vor dem Fuchs auf.')],
+ [0,D('The Raven rises before the Otter.','Der Rabe geht vor dem Otter auf.')],[0,D('The Fish rises before the Hare.','Der Fisch geht vor dem Hasen auf.')]];
+const PLACES=['fog','school','field','pond','court','robots','shadow','stars'];
+const CLAIMS=[
+ D('This court has five torches, and all of them are burning.','In diesem Hof stehen fünf Fackeln, und alle brennen.'),
+ D('Twelve lily pads float on the frog pond, and eight owls go to the owl school.','Auf dem Froschteich schwimmen zwölf Seerosenblätter, und in die Eulenschule gehen acht Eulen.'),
+ D('Fewer than four torches are burning here, or there are 15 mounds in the molehill field.','Hier brennen weniger als vier Fackeln, oder auf dem Maulwurfsfeld gibt es 15 Hügel.'),
+ D('Exactly two torches are out, or there are more mounds in the molehill field than lily pads on the pond.','Genau zwei Fackeln sind aus, oder auf dem Maulwurfsfeld gibt es mehr Hügel als Seerosenblätter auf dem Teich.')];
+const TRUE=3,RAVEN=['#c9503c','#4a90b8','#e0a53a','#5b9a5f'];
+const BW=8,BH=7,ROCKS=['36','44','72','14','56','02','21','50','43'],GEMS=['26','34','52','61'],GOAL='70',MAXCMD=5;
+const FOIL1='1001101011110010110110110',HEART='0101011111111110111000100',FOIL2=[...FOIL1].map((b,i)=>b===HEART[i]?'0':'1').join('');
+ENTS.push(
+ {r:'fog',x:0,y:4,k:'sign',t:[D('Every bridge holds only once. When you reach the other side, it sinks into the fog.','Jeder Steg hält nur einmal. Wenn du drüben ankommst, versinkt er im Nebel.'),D('Cross all 18 bridges and finish at the gate in the east. Bridges with an arrow only go one way.','Überquere alle 18 Stege und komm am Ende beim Tor im Osten an. Stege mit einem Pfeil gehen nur in eine Richtung.'),D('In a dead end, you go back to the start by yourself. You can also start over at any time with the button at the top.','In einer Sackgasse kommst du von selbst zurück zum Anfang. Mit dem Knopf «Von vorn» oben kannst du auch jederzeit neu beginnen.')]},
+ {r:'fog',x:14,y:4,k:'plaque',n:0},
+ {r:'school',x:2,y:4,k:'teacher'},...[4,5,6,7,8,9,10].map((x,i)=>({r:'school',x,y:4,k:'perch',i})),...[3,7,11].map((x,i)=>({r:'school',x,y:7,k:'photo',i})),{r:'school',x:12,y:3,k:'foil',n:1},{r:'school',x:13,y:7,k:'plaque',n:1},
+ {r:'field',x:3,y:3,k:'mole'},...[...Array(16)].map((_,i)=>({r:'field',x:5+i%4,y:1+(i>>2),k:'mound',i})),{r:'field',x:12,y:3,k:'plaque',n:2},
+ {r:'field',x:3,y:7,k:'sign',t:[D('The mole answers four questions with yes or no. Then you may dig once.','Der Maulwurf beantwortet vier Fragen mit Ja oder Nein. Danach darfst du einmal graben.'),D('You can ask about many mounds at once: “Is it under one of these eight?”','Du darfst nach vielen Hügeln auf einmal fragen: «Liegt er unter einem von diesen acht?»'),D('If you dig in the wrong place, he hides the treasure again and you get four new questions.','Gräbst du am falschen Ort, versteckt er den Schatz neu und du bekommst vier neue Fragen.')]},
+ {r:'pond',x:3,y:4,k:'frog'},{r:'pond',x:12,y:6,k:'plaque',n:3},{r:'pond',x:3,y:8,k:'sign',t:[D('The frog always jumps two pads straight and one to the side, like a knight in chess.','Der Frosch springt immer zwei Blätter geradeaus und eines zur Seite, wie das Pferd beim Schach.')]},
+ ...[2,4,7,10,12].map((x,i)=>({r:'court',x,y:2,k:'torch',i})),...[3,5,9,11].map((x,i)=>({r:'court',x,y:5,k:'raven',i})),{r:'court',x:12,y:7,k:'plaque',n:4},
+ {r:'court',x:9,y:8,k:'sign',t:[D('Four ravens, but only one tells the truth. It guards the key to the gate.','Vier Raben, aber nur einer sagt die Wahrheit. Er hütet den Schlüssel zum Tor.'),D('With “and”, both halves must be true. With “or”, one true half is enough.','Bei «und» müssen beide Hälften stimmen. Bei «oder» reicht es, wenn eine Hälfte stimmt.')]},
+ {r:'robots',x:7,y:3,k:'console'},{r:'robots',x:7,y:6,k:'robot'},{r:'robots',x:3,y:6,k:'plaque',n:5},{r:'robots',x:11,y:3,k:'sign',t:[D('The robot remembers five commands at most, but it repeats them until it reaches the flag.','Der Roboter kann sich höchstens fünf Befehle merken. Dafür wiederholt er sie, bis er bei der Fahne ist.'),D('On the way it has to collect all the crystals.','Unterwegs muss er alle Kristalle einsammeln.')]},
+ {r:'shadow',x:4,y:3,k:'foil',n:2},{r:'shadow',x:7,y:3,k:'easel'},{r:'shadow',x:3,y:7,k:'plaque',n:6},{r:'shadow',x:10,y:3,k:'sign',t:[D('Two sheets make one picture. The first hangs in the owl school, the second one here.','Zwei Folien ergeben ein Bild. Die erste hängt in der Eulenschule, die zweite hier.'),D('If a square looks different on the two sheets, it is dark in the picture. If it looks the same on both, it is bright.','Sieht ein Feld auf den beiden Folien verschieden aus, ist es im Bild dunkel. Sieht es auf beiden gleich aus, ist es hell.')]},
+ {r:'stars',x:11,y:5,k:'plaque',n:7},{r:'stars',x:9,y:4,k:'sign',t:[D('Seven constellations rise one after the other. Enter them in the right order and the dome will open.','Sieben Sternbilder gehen nacheinander auf. Gib sie in der richtigen Reihenfolge ein, dann öffnet sich die Kuppel.'),D('Eight star plaques across the island tell you which one rises before which.','Acht Sterntafeln auf der Insel verraten, welches vor welchem aufgeht.')]}
+);
+Object.assign(HINTS,{
+ fog:s=>s.f.fog?[D('The bridges have come back up. You can walk freely now.','Die Stege sind wieder aufgetaucht. Du kannst jetzt frei laufen.')]:[D('Draw the islands and bridges on paper and trace a route without lifting your pencil.','Zeichne die Inseln und Stege auf Papier und fahr den Weg nach, ohne abzusetzen.'),D('Before you leave an area, ask yourself: is there still a bridge here that I couldn’t get back to later?','Frag dich, bevor du eine Ecke verlässt: Gibt es hier noch einen Steg, zu dem ich später nicht mehr zurückkomme?'),D('The start: right, down, left, up, up, right, down, right.','Der Anfang: rechts, runter, links, hoch, hoch, rechts, runter, rechts.'),T(D('The whole route: {w}','Der ganze Weg: {w}'),{w:way([...BPATH].map(c=>({r:'right',l:'left',u:'up',d:'down'})[c]).join(', ')+'.')})],
+ school:s=>s.f.seats?[D('Everyone is in the right seat. Copy the sheet on the wall before you go: you’ll need it later.','Alle sitzen richtig. Zeichne die Folie an der Wand ab, bevor du gehst: Du brauchst sie später.')]:[D('If a photo was taken from behind, left and right are swapped. Turn it around first.','Wurde ein Foto von hinten gemacht, sind links und rechts vertauscht. Dreh es zuerst um.'),D('Two photos that show the same owl can be joined there.','Zwei Fotos, auf denen dieselbe Eule sitzt, kannst du dort zusammenhängen.'),D('From left to right: Karl, Ada, Fina, Cleo, Hedi, Emil, Gustav.','Von links nach rechts: Karl, Ada, Fina, Cleo, Hedi, Emil, Gustav.')],
+ field:s=>s.f.dug?[D('You have found it. The gate in the east is open.','Du hast ihn gefunden. Das Tor im Osten ist offen.')]:[D('If you ask about a single mound, a “no” tells you almost nothing. Ask about many at once.','Wenn du nur nach einem Hügel fragst, hilft dir ein Nein kaum weiter. Frag nach vielen auf einmal.'),D('Always ask about exactly half of the mounds that are still possible: 8, then 4, then 2, then 1.','Frag immer nach genau der Hälfte der Hügel, die noch möglich sind: 8, dann 4, dann 2, dann 1.'),D('Draw the 16 mounds on paper and cross out what the answer rules out.','Zeichne die 16 Hügel auf Papier und streich nach jeder Antwort weg, was nicht mehr möglich ist.')],
+ pond:s=>s.f.hop?[D('The gate in the north is open.','Das Tor im Norden ist offen.')]:[D('Count for each pad how many others it can be reached from. Pads with only two are the tricky ones.','Zähl für jedes Blatt, von wie vielen anderen man es erreicht. Heikel sind die mit nur zwei.'),D('Use “One jump back” rather than starting over. The mistake is often only two or three jumps ago.','Nimm lieber «Einen Sprung zurück», statt neu zu beginnen. Der Fehler liegt oft nur zwei oder drei Sprünge zurück.'),T(D('One solution, as pad numbers from 1 at the top left to 12 at the bottom right: {w}','Eine Lösung mit den Blattnummern von 1 oben links bis 12 unten rechts: {w}'),{w:TOUR.map(i=>i+1).join(', ')})],
+ court:s=>s.f.truth?[D('The gate in the west is open.','Das Tor im Westen ist offen.')]:[D('Count the torches here, and count which ones are burning.','Zähl die Fackeln hier und auch, welche davon brennen.'),D('The ravens also talk about places you’ve already seen. Go back and count if you’re not sure.','Die Raben reden auch über Orte, an denen du schon warst. Geh zurück und zähl nach, wenn du unsicher bist.'),D('There are 5 torches (4 burning), 7 owls, 16 mounds and 12 lily pads.','Es gibt 5 Fackeln (4 brennen), 7 Eulen, 16 Hügel und 12 Seerosenblätter.')],
+ robots:s=>s.f.robot?[D('The gate in the west is open.','Das Tor im Westen ist offen.')]:[D('The distances to the rocks are all different, so counting steps won’t work. Which command suits any distance?','Die Wege bis zu den Felsen sind verschieden lang, also hilft Schritte zählen nicht. Welcher Befehl passt für jede Länge?'),D('Find the pattern the robot has to repeat: along the row, then up, then along the row again.','Such das Muster, das sich wiederholt: der Reihe nach, dann hoch, dann wieder der Reihe nach.'),D('Go to the obstacle, turn left, one step, one step, turn right.','Bis zum Hindernis, links drehen, ein Schritt, ein Schritt, rechts drehen.')],
+ shadow:s=>s.f.pic?[D('The gate in the west is open.','Das Tor im Westen ist offen.')]:[D('You need the first sheet from the owl school. The ladder in the south is a short cut.','Du brauchst die erste Folie aus der Eulenschule. Die Leiter im Süden ist eine Abkürzung.'),D('Go square by square: A1 on both sheets, then B1, then C1. Different means dark.','Geh Feld für Feld vor: A1 auf beiden Folien, dann B1, dann C1. Verschieden heisst dunkel.'),D('The picture is a heart.','Das Bild ist ein Herz.')],
+ stars:s=>s.f.lit?[D('All three lights are burning. Walk anywhere you like.','Alle drei Lichter brennen. Geh, wohin du willst.')]:[D('Four clues are in your journal. The ones from the owl school, the frog pond, the shadow yard and right here you had to note yourself.','Vier Hinweise stehen im Tagebuch. Die aus der Eulenschule, vom Froschteich, aus dem Schattenhof und von hier musstest du selbst notieren.'),D('Look for the constellation that never comes after another one. It is first. Cross it out and look again.','Such das Sternbild, das nie nach einem anderen kommt. Es ist das erste. Streich es und such von vorn.'),D('Frog, Owl, Fish, Raven, Otter, Hare, Fox.','Frosch, Eule, Fisch, Rabe, Otter, Hase, Fuchs.')]
+});
+const TOUR=(()=>{const go=p=>{if(p.length===12)return p;for(const n of hops(p[p.length-1]))if(!p.includes(n)){const t=go([...p,n]);if(t)return t}return null};return go([4])})();
+function hops(i){const r=i>>2,c=i%4;return[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([a,b])=>[r+a,c+b]).filter(([a,b])=>a>=0&&a<3&&b>=0&&b<4).map(([a,b])=>a*4+b)}
+
+const GATES={J:'fog',1:'seats',2:'dug',3:'hop',5:'truth',6:'robot',7:'pic','=':'bridge',G:'gate',V:'thorns',D:'door',L:'ladder',X:'sled',Z:'pass',Y:'key',Q:'water',N:'marten'};
 const DN={'0,-1':'up','0,1':'down','-1,0':'left','1,0':'right'};
 const $=i=>document.getElementById(i),room=()=>ROOMS[S.room];
-const fresh=(part=1)=>({part,room:part===2?'ant':'beach',x:part===2?0:5,y:5,stack:[],pass:[0,0,0,0],tiles:{1:'000',3:'000',4:'000',6:'000'},pipes:[],poss:[0,1,2,3],looks:[],win:'0'.repeat(16),loan:0,d:[1,0],f:{},got:[],b:BOULDERS.map(b=>[...b]),m:{a:1,b:1,c:-1,d:1,e:1},seq:[],notes:[],dial:[0,0,0],steps:0,ms:0,hint:{}});
+const fresh=(part=1)=>({part,room:['','beach','ant','fog'][part],x:part>1?0:5,br:[],isl:'01',seat:[],sky:[],cand:[...Array(16).keys()],ask:0,log:[],hops:[4],rv:0,prog:[],paint:'0'.repeat(25),y:5,stack:[],pass:[0,0,0,0],tiles:{1:'000',3:'000',4:'000',6:'000'},pipes:[],poss:[0,1,2,3],looks:[],win:'0'.repeat(16),loan:0,d:[1,0],f:{},got:[],b:BOULDERS.map(b=>[...b]),m:{a:1,b:1,c:-1,d:1,e:1},seq:[],notes:[],dial:[0,0,0],steps:0,ms:0,hint:{}});
 let S=fresh(),playing=false,anim=null,queue=[],path=[],held=[],ending=0;
 const tile=(r,x,y)=>(ROOMS[r].map[y]||'')[x];
 const ent=(r,x,y)=>ENTS.find(e=>e.r===r&&e.x===x&&e.y===y);
 const rock=(x,y)=>S.room==='meadow'?S.b.findIndex(b=>b[0]===x&&b[1]===y):-1;
 function solid(r,x,y){
  const t=tile(r,x,y);const e=ent(r,x,y);if(t===undefined||e&&!(S.f.sled&&(e.k==='goose'||e.k==='crates')))return true;
- if(GATES[t])return !S.f[GATES[t]];
+ if(t==='b')return bridgeShut(x,y);if(GATES[t])return !S.f[GATES[t]];
  return 'wT~^H#PKO%U'.includes(t);
 }
 function next(r,x,y){ // room and tile you reach when stepping to x,y
@@ -282,7 +357,7 @@ const chime=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.35,'triangle',.12,i*.0
 const wake=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}};
 
 /* ---------- Text, journal, saving ---------- */
-const KEYS2={1:KEY,2:'dark-lighthouse-2'};
+const KEYS2={1:KEY,2:'dark-lighthouse-2',3:'dark-lighthouse-3'};
 const load=p=>{try{const j=JSON.parse(localStorage.getItem(KEYS2[p]));return j&&ROOMS[j.room]&&j.steps?Object.assign(fresh(p),j,{part:p}):null}catch(e){return null}};
 const save=()=>{try{localStorage.setItem(KEYS2[S.part],JSON.stringify(S))}catch(e){}};
 const busy=()=>!playing||queue.length||!$('panel').hidden||!$('end').hidden;
@@ -298,7 +373,7 @@ const notes=()=>S.notes.length?`<ul id="notes">${[0,1,2].filter(i=>S.notes.inclu
 function openPanel(html){path=[];held=[];const p=$('panel'),k=document.activeElement?.dataset?.a;p.innerHTML=html;p.hidden=false;(k&&p.querySelector(`[data-a="${k}"]:not([disabled])`)||p.querySelector('button:not([disabled])')).focus()}
 function closePanel(){$('panel').hidden=true;document.activeElement.blur()}
 function journal(){
- onPanel=journal;openPanel(`<h2>${T('Journal')}</h2>${S.part===2?notes2():notes()}<div class="row"><button class="go" data-a="close">${T('Close')}</button><button data-a="home">${T('Title page')}</button><button data-a="redo">${T('Restart this part')}</button></div>`);
+ onPanel=journal;openPanel(`<h2>${T('Journal')}</h2>${S.part===3?notes3():S.part===2?notes2():notes()}<div class="row"><button class="go" data-a="close">${T('Close')}</button><button data-a="home">${T('Title page')}</button><button data-a="redo">${T('Restart this part')}</button></div>`);
  onAct=a=>a==='home'?home():restart();
 }
 function restart(){onPanel=restart;openPanel(`<h2>${T('Really start again?')}</h2><p>${T('Your progress in this part will be deleted.')}</p><div class="row"><button class="go" data-a="close">${T('Keep playing')}</button><button data-a="yes">${T('Start again')}</button></div>`);onAct=()=>{closePanel();begin(S.part,true)}}
@@ -321,10 +396,10 @@ let score=()=>{};
 function finish(){
  if(!playing||!S.f.lit)return;
  const m=Math.floor(S.ms/60000),s=Math.floor(S.ms/1000)%60;
- score=()=>$('score').textContent=T(S.part===2?'The glass tower shines in every colour, and across the water the lighthouse blinks back. Wick took {n} steps and {t} to get here.':'Far out at sea, three boats turn for home. Wick took {n} steps and {t} to get here.',{n:S.steps,t:(m?m+'\u00a0min ':'')+s+'\u00a0s'});score();$('endt').textContent=T($('endt').dataset.t=S.part===2?'Two lights over the sea':'The lamp is lit');$('credit').hidden=S.part!==2;$('two').hidden=S.part===2;$('end').hidden=false;$('stay').focus();
+ score=()=>$('score').textContent=T(S.part===3?'The dome is open, and a new constellation is shining: a small keeper with a lantern. Wick took {n} steps and {t} to get here.':S.part===2?'The glass tower shines in every colour, and across the water the lighthouse blinks back. Wick took {n} steps and {t} to get here.':'Far out at sea, three boats turn for home. Wick took {n} steps and {t} to get here.',{n:S.steps,t:(m?m+'\u00a0min ':'')+s+'\u00a0s'});score();$('endt').textContent=T($('endt').dataset.t=S.part===3?'Three lights and a constellation':S.part===2?'Two lights over the sea':'The lamp is lit');$('credit').hidden=S.part===1;$('two').hidden=S.part===3;$('two').textContent=T($('two').dataset.t=S.part===2?'On to part three':'On to part two');$('end').hidden=false;$('stay').focus();
 }
 function goal(){
- if(S.part===2)return goal2();
+ if(S.part===2)return goal2();if(S.part===3)return goal3();
  const f=S.f,r=S.room;
  if(f.lit)return 'The lamp is lit. Wander as you please.';
  if(r==='beach')return f.bridge?'Head east over the bridge':T('Mend the bridge: {n} of 3 planks',{n:planks()});
@@ -338,12 +413,12 @@ const planks=()=>['p1','p2','p3'].filter(p=>S.got.includes(p)).length;
 function refresh(){
  $('place').textContent=T(room().name);$('goal').textContent=T(goal());
  $('bag').innerHTML=(planks()&&!S.f.bridge?`<span>${T('Planks {n}',{n:planks()})}</span>`:'')+(S.part===2&&S.f.key&&S.room==='village'?`<span>${T('Gate key')}</span>`:'')+(S.f.lens&&!S.f.placed?`<span>${T('Glass lens')}</span>`:'');
- $('reset').hidden=S.room!=='meadow'||!!S.f.gate;
+ $('reset').hidden=!(S.room==='meadow'&&!S.f.gate||S.room==='fog'&&!S.f.fog&&S.br.length);$('reset').textContent=T($('reset').dataset.t=S.room==='fog'?'Start over':'Reset boulders');
 }
 
 /* ---------- Rules ---------- */
 function arrive(){
- if(S.part===2)arrive2();
+ if(S.part===2)arrive2();if(S.part===3)arrive3();
  for(const i of ITEMS)if(i.r===S.room&&i.x===S.x&&i.y===S.y&&!S.got.includes(i.id)){
   S.got.push(i.id);beep(660,.1,'triangle');beep(880,.18,'triangle',.12,.08);
   if(i.k==='lens'){S.f.lens=true;say('Wick','A lens, as big as my head. The ice has kept it perfectly clear.')}
@@ -392,7 +467,7 @@ function beam(){ // trace the light through the ruins
 function use(){
  if(queue.length)return advance();if(busy()||anim)return;
  const q=facing();if(!q)return;S.d=q[2];const e=ent(S.room,q[0],q[1]),t=tile(S.room,q[0],q[1]);
- if(S.part===2){use2(e,t);refresh();save();return}
+ if(S.part>1){(S.part===2?use2:use3)(e,t);refresh();save();return}
  if(!e){
   if(t==='='){if(planks()===3){S.f.bridge=true;chime();say('Wick','Three planks, one bridge. It only wobbles a little.')}else say('Wick',planks()?T('The bridge is gone. Planks so far: {n} of 3.',{n:planks()}):'The bridge is gone. Three planks would do it.')}
   if(t==='O'){if(S.f.lit)say('Wick','Warm light is spilling down the stairs.');else dials()}
@@ -428,6 +503,7 @@ function route(tx,ty,near){
 function tap(x,y){
  if(queue.length)return advance();if(busy())return;
  const dx=x-S.x,dy=y-S.y;
+ if(S.room==='fog'&&!S.f.fog&&Math.abs(dx)+Math.abs(dy)>1){const o=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];path=(S.x-1)%3||(S.y-2)%3||S.x===13&&o[0]>0?[o]:[o,o,o];return}
  if(S.room==='ant'&&Math.abs(dx)+Math.abs(dy)>1){const o=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];path=S.x%2&&S.y%2||S.x===0?S.x===0?[o]:[o,o]:[o];return}
  if(S.room==='ice'){path=Math.abs(dx)>Math.abs(dy)?[[Math.sign(dx),0]]:dy?[[0,Math.sign(dy)]]:[];if(ent('ice',x,y)&&Math.abs(dx)+Math.abs(dy)===1){path=[];use()}return}
  if(tile(S.room,x,y)==='K'){x=6;y=3}
@@ -458,7 +534,7 @@ const note=m=>`<p class="note" role="status">${m?T(m):'&nbsp;'}</p>`;
 
 function crates(msg){
  onPanel=()=>crates(msg);const left=STOPS.map((_,i)=>i).filter(i=>!S.stack.includes(i));
- openPanel(`<h2>${T(D('The goose’s cart','Der Karren der Gans'))}</h2><p>${T(D('Tap a crate to put it on the pile. The first one goes to the bottom.','Tippe eine Kiste an, um sie auf den Stapel zu legen. Die erste kommt ganz nach unten.'))}</p>
+ openPanel(`<h2>${T(D('The goose’s cart','Der Karren der Gans'))}</h2><p>${T(D('Tap a crate to put it on the pile. The first one goes to the bottom. At every stop, the crate for that place must be on top. Forgotten the route? Ask the goose again.','Tippe eine Kiste an, um sie auf den Stapel zu legen. Die erste kommt ganz nach unten. Bei jedem Halt muss die Kiste für diesen Ort zuoberst liegen. Route vergessen? Frag die Gans noch einmal.'))}</p>
  <div class="row">${left.map(i=>btn('b'+i,STOPS[i],`class="crate" style="background:${BOX[i]}"`)).join('')||`<p>${T(D('All crates are on the cart.','Alle Kisten sind auf dem Karren.'))}</p>`}</div>
  <div id="pile">${[...S.stack].reverse().map(i=>`<div class="crate" style="background:${BOX[i]}">${T(STOPS[i])}</div>`).join('')}<div class="cart"></div></div>${note(msg)}
  <div class="row">${btn('go',D('Off we go','Losfahren'),`class="go" ${left.length?'disabled':''}`)}${btn('pop',D('Take off the top crate','Oberste Kiste wegnehmen'),S.stack.length?'':'disabled')}${away()}</div>`);
@@ -508,7 +584,7 @@ const pipeLen=()=>S.pipes.reduce((n,i)=>n+PIPE[i][2],0);
 const wet=()=>{const w=new Set([0]);for(let k=0;k<7;k++)for(const i of S.pipes){const[a,b]=PIPE[i];if(w.has(a))w.add(b);if(w.has(b))w.add(a)}return w};
 function pump(msg){
  onPanel=()=>pump(msg);const w=wet(),X=i=>NODE[i][0]*30-30,Y=i=>NODE[i][1]*34-34;
- openPanel(`<p>${T(D('Tap a number to lay or remove that pipe. Every fountain needs water from the pump.','Tippe auf eine Zahl, um das Rohr zu legen oder wegzunehmen. Jeder Brunnen braucht Wasser von der Pumpe.'))}</p>
+ openPanel(`<p>${T(D('Tap a number to lay or remove that pipe. Every fountain needs water, and it also flows on from fountain to fountain. The numbers are metres: you have 18 at most.','Tippe auf eine Zahl, um das Rohr zu legen oder wegzunehmen. Jeder Brunnen braucht Wasser, und es fliesst auch von Brunnen zu Brunnen weiter. Die Zahlen sind Meter: Du hast höchstens 18.'))}</p>
  <svg id="net" viewBox="0 0 360 236">${PIPE.map(([a,b],i)=>`<path d="M${X(a)} ${Y(a)}L${X(b)} ${Y(b)}" stroke="${S.pipes.includes(i)?'#5cc3e6':'#6d8a84'}" stroke-width="${S.pipes.includes(i)?9:3}" ${S.pipes.includes(i)?'':'stroke-dasharray="3 6"'}/>`).join('')}
  ${NODE.map((_,i)=>`<circle cx="${X(i)}" cy="${Y(i)}" r="${i?15:19}" fill="${i?(w.has(i)?'#5cc3e6':'#b98f56'):'#ea5138'}" stroke="#f7ecd0" stroke-width="3"/>`+(i?`<path d="M${X(i)} ${Y(i)-8}q7 9 0 14q-7-5 0-14z" fill="${w.has(i)?'#fff':'#7b5a34'}"/>`:`<text x="${X(0)}" y="${Y(0)+38}" text-anchor="middle" fill="#f7ecd0" font-size="14">${T(D('Pump','Pumpe'))}</text>`)).join('')}
  ${PIPE.map(([a,b,n],i)=>{const t=a===1&&b===2?.3:.48,x=X(a)+(X(b)-X(a))*t,y=Y(a)+(Y(b)-Y(a))*t,on=S.pipes.includes(i);return`<g data-a="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${n} m"><circle cx="${x}" cy="${y}" r="19" fill="transparent"/><circle cx="${x}" cy="${y}" r="12.5" fill="${on?'#5cc3e6':'#f7ecd0'}"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" fill="#17303a">${n}</text></g>`}).join('')}</svg>
@@ -528,11 +604,11 @@ function look(e){
  if(!left.length){S.f.marten=true;chime();say('Wick',D('Got you! There was nowhere else left for you to be.','Hab ich dich! Du konntest nirgends sonst mehr sein.'));say('Marten',D('Clever! Nobody has ever caught me before. All right, I’ll open the gate.','Schlau! Mich hat noch nie jemand erwischt. Also gut, ich mach dir das Tor auf.'));return}
  S.poss=[0,1,2,3].filter(p=>left.includes(p-1)||left.includes(p+1));
  const n=performance.now();ENTS.forEach(b=>{if(b.k==='barrel')b.ring=n});beep(190,.08,'square',.05);beep(150,.08,'square',.05,.15);
- say('Wick',T(D('Barrel {n} is empty. And now something is rumbling: the marten has moved one barrel along.','Fass {n} ist leer. Und jetzt rumpelt es: Der Marder ist ein Fass weitergeschlüpft.'),{n:e.i+1}));
+ say('Wick',T(D('Barrel {n} is empty. And now something is rumbling: the marten has slipped into a barrel right next to its own.','Fass {n} ist leer. Und jetzt rumpelt es: Der Marder ist in ein Fass direkt neben seinem geschlüpft.'),{n:e.i+1}),...(S.looks.length===1?[D('I can look as often as I like. But he moves by exactly one barrel after every look. Where can he be now?','Ich darf so oft schauen, wie ich will. Aber nach jedem Blick wechselt er genau ein Fass weiter, nach links oder rechts. Wo kann er jetzt sein?')]:[]));
 }
 function windows(msg){
  onPanel=()=>windows(msg);
- openPanel(`<p>${T(D('Which windows should shine? Tap them to switch them on and off.','Welche Fenster sollen leuchten? Tippe sie an, um sie ein- und auszuschalten.'))}</p><div id="win"><i></i>${[...'ABCD'].map(c=>`<b>${c}</b>`).join('')}${[0,1,2,3].map(r=>`<b>${r+1}</b>`+[0,1,2,3].map(c=>{const on=S.win[r*4+c]==='1';return`<button data-a="${r*4+c}" aria-pressed="${on}" aria-label="${'ABCD'[c]}${r+1}"></button>`}).join('')).join('')}</div>${note(msg)}${notes2()}<div class="row">${btn('go',D('Light the tower','Turm anzünden'),'class="go"')}${away()}</div>`);
+ openPanel(`<p>${T(D('Tap windows to switch them on and off. Your numbers say how many windows shine in each row and in each column. All eight must be right.','Tippe Fenster an, um sie ein- und auszuschalten. Deine Zahlen sagen, wie viele Fenster in jeder Zeile und in jeder Spalte leuchten. Alle acht müssen stimmen.'))}</p><div id="win"><i></i>${[...'ABCD'].map(c=>`<b>${c}</b>`).join('')}${[0,1,2,3].map(r=>`<b>${r+1}</b>`+[0,1,2,3].map(c=>{const on=S.win[r*4+c]==='1';return`<button data-a="${r*4+c}" aria-pressed="${on}" aria-label="${'ABCD'[c]}${r+1}"></button>`}).join('')).join('')}</div>${note(msg)}${notes2()}<div class="row">${btn('go',D('Light the tower','Turm anzünden'),'class="go"')}${away()}</div>`);
  onAct=a=>{
   if(a==='go'){if(S.win===WIN){closePanel();light();return}oops();return windows(S.notes.length<8?D('The tower stays dark. There are still panes of glass to find.','Der Turm bleibt dunkel. Es gibt noch Glasscheiben zu finden.'):D('The tower stays dark. Compare each row and column with your numbers.','Der Turm bleibt dunkel. Vergleiche jede Zeile und jede Spalte mit deinen Zahlen.'))}
   const w=[...S.win];w[a]=w[a]==='1'?'0':'1';S.win=w.join('');beep(w[a]==='1'?700:420,.06,'triangle',.08);save();windows()};
@@ -568,6 +644,160 @@ function arrive2(){
 for(const[a,b]of[['Goose','Gans'],['Badger','Dachs'],['Queen','Königin'],['Ants','Ameisen'],['Marten','Marder'],['Pane','Glasscheibe']])D(a,b);
 
 
+function goal3(){
+ const f=S.f,W3=D('The gate in the west is open','Das Tor im Westen ist offen');
+ return{fog:f.fog?D('The gate in the east is open','Das Tor im Osten ist offen'):T(D('Cross every bridge once: {n} of 18','Überquere jeden Steg einmal: {n} von 18'),{n:S.br.length}),
+ school:f.seats?D('The gate in the east is open','Das Tor im Osten ist offen'):D('Put the owls in the right seats','Setz die Eulen auf die richtigen Plätze'),
+ field:f.dug?D('The gate in the east is open','Das Tor im Osten ist offen'):D('Find the mound with the mole’s treasure','Finde den Hügel mit dem Schatz des Maulwurfs'),
+ pond:f.hop?D('The gate in the north is open','Das Tor im Norden ist offen'):D('Help the frog cross every pad once','Hilf dem Frosch, jedes Blatt einmal zu besuchen'),
+ court:f.truth?W3:D('Find the raven that tells the truth','Finde den Raben, der die Wahrheit sagt'),
+ robots:f.robot?W3:D('Program the robot','Programmiere den Roboter'),
+ shadow:f.pic?W3:D('Put the two sheets together','Setz die beiden Folien zusammen'),
+ stars:f.lit?D('All three lights are burning. Wander as you please.','Alle drei Lichter brennen. Geh, wohin du magst.'):D('Enter the order of the constellations','Gib die Reihenfolge der Sternbilder ein')}[S.room];
+}
+const notes3=()=>S.notes.length?`<ul id="notes">${PLAQUES.map((_,i)=>i).filter(i=>S.notes.includes(i)).map(i=>`<li><span>${PLAQUES[i][0]?T(PLAQUES[i][1]):T(D('{r}: on your own piece of paper','{r}: steht auf deinem Zettel'),{r:T(ROOMS[PLACES[i]].name)})}</span></li>`).join('')}</ul>`:`<p>${T('Nothing written down yet. Have paper and a pencil ready!')}</p>`;
+const xy=q=>[+q[0],+q[1]],chip=(i,a)=>`<button data-a="${a}" class="crate" style="background:${OWLS[i][1]}">${OWLS[i][0]}</button>`;
+
+// Fog bridges: a bridge sinks once Wick steps onto the island at its far end
+function fogBack(){S.br=[];S.isl='01';S.x=1;S.y=5}
+function arrive3(){
+ if(S.room!=='fog'||S.f.fog||(S.x-1)%3||(S.y-2)%3)return;
+ const at=`${(S.x-1)/3}${(S.y-2)/3}`;
+ if(at===S.isl)return;
+ const i=BR.findIndex(([a,b])=>[a.join(''),b.join('')].sort().join()===[S.isl,at].sort().join());S.isl=at;if(i<0)return;
+ S.br.push(i);beep(150,.25,'sawtooth',.04);
+ if(S.br.length===18){S.f.fog=true;chime();say('Wick',D('All eighteen! And look: they are rising out of the fog again.','Alle achtzehn! Und schau: Sie tauchen wieder aus dem Nebel auf.'));return}
+ const free=BR.some((b,j)=>!S.br.includes(j)&&b.some(q=>q.join('')===at)&&(!ONEWAY[j]||ONEWAY[j]===at));
+ if(!free){oops();const n=18-S.br.length;fogBack();say('Wick',T(n===1?D('Dead end, and one bridge is left over. Back to the start!','Sackgasse, und ein Steg ist noch übrig. Zurück zum Anfang!'):D('Dead end, and {n} bridges are left over. Back to the start!','Sackgasse, und {n} Stege sind noch übrig. Zurück zum Anfang!'),{n}))}
+}
+function bridgeShut(x,y){
+ if(S.f.fog)return false;const i=bridgeAt(x,y);if(S.br.includes(i))return true;
+ return !!ONEWAY[i]&&S.isl!==ONEWAY[i]; // one-way bridges open only from their own side
+}
+
+// Seven things in a row: the owls' seats and the constellations share this panel
+function lineup(key,html,name,n,ok,msg){
+ onPanel=()=>lineup(key,html,name,n,ok,msg);const q=S[key];
+ openPanel(`${html()}<div id="line">${[...Array(n)].map((_,p)=>`<div><i>${p+1}</i>${q[p]===undefined?'<span></span>':name(q[p],'x'+p)}</div>`).join('')}</div><div class="row">${[...Array(n)].map((_,i)=>i).filter(i=>!q.includes(i)).map(i=>name(i,'p'+i)).join('')}</div>${note(msg)}<div class="row">${btn('go',D('Check','Prüfen'),`class="go" ${q.length<n?'disabled':''}`)}${btn('clear','Remove all',q.length?'':'disabled')}${away()}</div>`);
+ onAct=a=>{
+  if(a==='go')return ok();
+  if(a==='clear')S[key]=[];else if(a[0]==='p')q.push(+a.slice(1));else q.splice(+a.slice(1),1);
+  beep(420,.05,'square',.04);save();lineup(key,html,name,n,ok);
+ };
+}
+const seats=msg=>lineup('seat',()=>`<h2>${T(D('Who sits where?','Wer sitzt wo?'))}</h2><p>${T(D('Tap the owls in order from left to right, as seen from the front. The three photos below the perch will help. Tap a seated owl to send it away again.','Tippe die Eulen der Reihe nach von links nach rechts an, von vorne gesehen. Die drei Fotos unter der Stange helfen dir. Eine sitzende Eule fliegt weg, wenn du sie antippst.'))}</p>`,chip,7,()=>{
+ if(S.seat.join()===SEATS.join())return solved('seats','Teacher',D('Uhu! Everyone in the right seat. That hasn’t happened since autumn.','Uhu! Alle am richtigen Platz. Das gab es seit dem Herbst nicht mehr.'),D('Do copy the sheet on the wall over there. You never know.','Zeichne ruhig noch die Folie dort an der Wand ab. Man weiss ja nie.'));
+ oops();seats(S.seat.join()===[...SEATS].reverse().join()?D('The neighbours are right, but the whole row is the wrong way round.','Die Nachbarn stimmen, aber die ganze Reihe sitzt verkehrt herum.'):D('The teacher shakes her head. Look at the photos again.','Die Lehrerin schüttelt den Kopf. Schau dir die Fotos noch einmal an.'))},msg);
+const sky=msg=>lineup('sky',()=>`<h2>${T(D('Which rises first?','Was geht zuerst auf?'))}</h2>${notes3()}`,(i,a)=>`<button data-a="${a}" class="crate" style="background:#3d5f96">${T(STAR[i])}</button>`,7,()=>{
+ if(S.sky.join()===SKY.join()){closePanel();return light()}
+ oops();sky(S.notes.length<8?D('The dome stays shut. There are still star plaques to find.','Die Kuppel bleibt zu. Es gibt noch Sterntafeln zu finden.'):D('The dome stays shut. At least one clue doesn’t fit.','Die Kuppel bleibt zu. Mindestens ein Hinweis passt nicht.'))},msg);
+function photo(i){
+ onPanel=()=>photo(i);onAct=null;const f=PHOTOS[i];
+ openPanel(`<h2>${T(D('Photo {n}','Foto {n}'),{n:i+1})}</h2><div class="photo">${f.o.map(o=>`<div>${owlSvg(OWLS[o][1],f.b)}<b>${OWLS[o][0]}</b></div>`).join('')}</div><p>${T(f.b?D('Taken from behind.','Von hinten fotografiert.'):D('Taken from the front.','Von vorne fotografiert.'))}</p>${btn('close','Close')}`);
+}
+const owlSvg=(c,b)=>`<svg viewBox="0 0 60 66"><path d="M10 12l9 6h22l9-6v14a20 20 0 0 1-4 34H14a20 20 0 0 1-4-34z" fill="${c}"/>${b?'<path d="M18 30q12 26 24 0M22 40l8 20 8-20" stroke="#0004" stroke-width="3" fill="none"/>':'<ellipse cx="30" cy="48" rx="12" ry="12" fill="#fff5"/><circle cx="21" cy="27" r="9" fill="#fff8e6"/><circle cx="39" cy="27" r="9" fill="#fff8e6"/><circle cx="22" cy="27" r="4" fill="#27202b"/><circle cx="38" cy="27" r="4" fill="#27202b"/><path d="M26 33h8l-4 7z" fill="#e58a2f"/>'}</svg>`;
+
+// Molehill field: the mole always gives the answer that leaves more mounds, so only halving works every time
+let pick='0'.repeat(16);
+function mole(msg){
+ onPanel=()=>mole(msg);const n=[...pick].filter(b=>b==='1').length,left=4-S.ask;
+ openPanel(`<p>${T(left?D('The treasure is under one of the 16 mounds. Tap as many mounds as you like, then ask the mole: “Is it under one of these?” Tap a letter or number to mark a whole row.','Der Schatz liegt unter einem der 16 Hügel. Tippe so viele Hügel an, wie du willst, und frag dann: «Liegt er unter einem von diesen?» Mit einem Buchstaben oder einer Zahl markierst du eine ganze Reihe.'):D('That was your last question. Now tap the one mound you think it is and dig. If it’s the wrong one, the mole hides the treasure again and you get four new questions.','Das war deine letzte Frage. Tippe jetzt den einen Hügel an, unter dem du den Schatz vermutest, und grab. Liegst du falsch, versteckt ihn der Maulwurf neu und du bekommst vier neue Fragen.'))}</p>
+ <div class="grid g4"><i></i>${[...'ABCD'].map((c,i)=>`<button class="all" data-a="c${i}" aria-label="${T(D('Mark column {x}','Spalte {x} markieren'),{x:c})}">${c}</button>`).join('')}${[0,1,2,3].map(r=>`<button class="all" data-a="r${r}" aria-label="${T(D('Mark row {x}','Zeile {x} markieren'),{x:r+1})}">${r+1}</button>`+[0,1,2,3].map(c=>{const i=r*4+c;return`<button data-a="${i}" aria-pressed="${pick[i]==='1'}" aria-label="${'ABCD'[c]}${r+1}"><svg viewBox="0 0 40 30"><path d="M2 28q6-24 18-24t18 24z" fill="${pick[i]==='1'?'#f0c55a':'#8a5f43'}"/></svg></button>`}).join('')).join('')}</div>
+ <p><b>${T(D('Questions left: {n}','Fragen übrig: {n}'),{n:left})}</b> ${S.log.length?T(D('Answers so far: {l}','Antworten bisher: {l}'),{l:S.log.map(b=>T(b?D('yes','ja'):D('no','nein'))).join(', ')}):''}</p>${note(msg)}<div class="row">${left?btn('ask',T(n?n===1?D('Ask about 1 mound','Nach 1 Hügel fragen'):D('Ask about {n} mounds','Nach {n} Hügeln fragen'):D('Tap some mounds first','Zuerst Hügel antippen'),{n}),`class="go" ${n?'':'disabled'}`):''}${btn('dig',!left&&n!==1?D('Mark one mound to dig','Zum Graben einen Hügel markieren'):D('Dig here','Hier graben'),(left?'':'class="go" ')+(n===1?'':'disabled'))}${left<4?btn('new',D('New round','Neue Runde')):''}${away()}</div>`);
+ onAct=a=>{
+  if(a==='ask'){const yes=S.cand.filter(i=>pick[i]==='1'),no=S.cand.filter(i=>pick[i]!=='1'),y=yes.length>no.length||yes.length===no.length&&Math.random()<.5;
+   S.cand=y?yes:no;S.ask++;S.log.push(y);pick='0'.repeat(16);beep(y?620:260,.18,'triangle');save();return mole(y?D('“Yes!” Note down which mounds are left.','«Ja!» Notier dir, welche Hügel noch möglich sind.'):D('“No.” Note down which mounds are left.','«Nein.» Notier dir, welche Hügel noch möglich sind.'))}
+  if(a==='dig'){const i=pick.indexOf('1');pick='0'.repeat(16);
+   if(S.cand.length===1&&S.cand[0]===i)return solved('dug','Mole',D('Bull’s eye! My treasure: a gate handle. You may have it, it was too heavy for me anyway.','Volltreffer! Mein Schatz: eine Torklinke. Du darfst sie haben, mir war sie sowieso zu schwer.'));
+   const o=S.cand.filter(j=>j!==i),w=o[Math.floor(Math.random()*o.length)];S.cand=[...Array(16).keys()];S.ask=0;S.log=[];oops();save();
+   return mole(T(D('Nothing here! It was under {p}. The mole has hidden it again. New round!','Nichts! Er lag unter {p}. Der Maulwurf hat ihn neu versteckt. Neue Runde!'),{p:'ABCD'[w%4]+((w>>2)+1)}))}
+  if(a==='new'){pick='0'.repeat(16);S.cand=[...Array(16).keys()];S.ask=0;S.log=[];save();return mole(D('The mole has hidden the treasure again. You have four new questions.','Der Maulwurf hat den Schatz neu versteckt. Du hast vier neue Fragen.'))}
+  const w=[...pick],set=a[0]==='r'?[0,1,2,3].map(c=>a[1]*4+c):a[0]==='c'?[0,1,2,3].map(r=>r*4+ +a[1]):[+a],on=set.some(i=>w[i]!=='1');
+  set.forEach(i=>w[i]=on?'1':'0');pick=w.join('');beep(400,.04,'square',.04);mole()};
+}
+function frog(msg){
+ onPanel=()=>frog(msg);const p=S.hops,at=p[p.length-1],can=hops(at).filter(i=>!p.includes(i)),X=i=>45+(i%4)*85,Y=i=>38+(i>>2)*72;
+ openPanel(`<p>${T(D('Jump onto every pad exactly once. Bright pads are within reach.','Spring auf jedes Blatt genau einmal. Helle Blätter sind erreichbar.'))}</p><svg id="net" viewBox="0 0 345 222"><rect width="345" height="222" rx="16" fill="#1f6470"/>${p.slice(1).map((q,i)=>`<path d="M${X(p[i])} ${Y(p[i])}L${X(q)} ${Y(q)}" stroke="#f7ecd088" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`).join('')}
+ ${[...Array(12).keys()].map(i=>{const k=p.indexOf(i),ok=can.includes(i);return`<g ${ok?`data-a="${i}" tabindex="0" role="button" aria-label="${T(D('Pad {n}','Blatt {n}'),{n:i+1})}"`:''}><path d="M${X(i)} ${Y(i)}L${X(i)+30} ${Y(i)-9}A32 25 0 1 0 ${X(i)+31} ${Y(i)+7}z" fill="${k>=0?'#2d6b57':ok?'#a5d66b':'#4f9a63'}"/>${k>=0&&i!==at?`<text x="${X(i)-3}" y="${Y(i)+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#f7ecd0">${k+1}</text>`:''}${i===at?`<ellipse cx="${X(i)}" cy="${Y(i)+2}" rx="15" ry="12" fill="#ea5138"/><circle cx="${X(i)-8}" cy="${Y(i)-9}" r="6" fill="#ea5138"/><circle cx="${X(i)+8}" cy="${Y(i)-9}" r="6" fill="#ea5138"/><circle cx="${X(i)-8}" cy="${Y(i)-10}" r="3" fill="#27202b"/><circle cx="${X(i)+8}" cy="${Y(i)-10}" r="3" fill="#27202b"/>`:''}</g>`}).join('')}</svg>
+ <p><b>${T(D('Pads visited: {n} of 12','Besuchte Blätter: {n} von 12'),{n:p.length})}</b></p>${note(msg||(can.length?'':D('No jump left. Go back a few jumps.','Kein Sprung mehr möglich. Geh ein paar Sprünge zurück.')))}<div class="row">${btn('undo',D('One jump back','Einen Sprung zurück'),p.length>1?'class="go"':'class="go" disabled')}${btn('clear',D('Start over','Von vorn'))}${away()}</div>`);
+ onAct=a=>{
+  if(a==='undo')p.pop();else if(a==='clear')S.hops=[4];else{p.push(+a);beep(330+p.length*35,.09,'triangle',.1);if(p.length===12)return solved('hop','Frog',D('Quaaak! All twelve, and I never got my feet wet.','Quaaak! Alle zwölf, und kein einziges Mal nasse Füsse.'))}
+  save();frog()};
+}
+function raven(i){
+ onPanel=()=>raven(i);const c=(i+S.rv)%4;
+ openPanel(`<h2>${T(D('The raven says:','Der Rabe sagt:'))}</h2><p class="big">${lang==='de'?'«':'“'}${T(CLAIMS[c])}${lang==='de'?'»':'”'}</p><p>${T(D('Only one of the four ravens tells the truth. With “and”, both halves must be true. With “or”, one is enough.','Nur einer der vier Raben sagt die Wahrheit. Bei «und» müssen beide Hälften stimmen, bei «oder» reicht eine.'))}</p><p>${T(D('Listen to all four and count before you decide. If you believe the wrong one, the ravens swap their sentences.','Hör dir alle vier an und zähl nach, bevor du dich entscheidest. Glaubst du dem falschen, tauschen die Raben ihre Sätze.'))}</p><div class="row">${btn('go',D('I believe you','Dir glaube ich'),'class="go"')}${away()}</div>`);
+ onAct=()=>{if(c===TRUE)return solved('truth','Raven',D('Krah! Well counted. Here is the key to the gate.','Krah! Gut gezählt. Hier ist der Schlüssel zum Tor.'));
+  closePanel();oops();S.rv=(S.rv+1+Math.floor(Math.random()*3))%4;save();say('Raven',D('Kra-ha-ha! Fooled you! And now we’ll swap our sentences.','Kra-ha-ha! Reingefallen! Und jetzt tauschen wir unsere Sätze.'))};
+}
+
+// Robot: the program runs again and again until the flag, a crash or the step limit
+const CMD={F:D('One step','Ein Schritt'),W:D('To the obstacle','Bis zum Hindernis'),L:D('Turn left','Links drehen'),R:D('Turn right','Rechts drehen')};
+const CI={F:'<path d="M12 4v15M6 10l6-6 6 6"/>',W:'<path d="M4 3h16M12 7v14M7 12l5-5 5 5"/>',L:'<path d="M19 20v-6a5 5 0 0 0-5-5H5M9 4L4 9l5 5"/>',R:'<path d="M5 20v-6a5 5 0 0 1 5-5h9M15 4l5 5-5 5"/>'};
+const ci=c=>`<svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${CI[c]}</svg>`;
+function runBot(p){
+ let x=0,y=6,d=0;const got=[],F=[{x,y,d,g:0,c:-1}],V=[[1,0],[0,1],[-1,0],[0,-1]],free=(a,b)=>a>=0&&b>=0&&a<BW&&b<BH&&!ROCKS.includes(''+a+b);
+ for(let k=0;k<25;k++)for(let c=0;c<p.length;c++){
+  if(p[c]==='L'||p[c]==='R'){d=(d+(p[c]==='L'?3:1))%4;F.push({x,y,d,g:got.length,c});continue}
+  for(;;){const a=x+V[d][0],b=y+V[d][1];if(!free(a,b)){if(p[c]==='F')return{F,end:'crash'};break}
+   x=a;y=b;const q=''+x+y;if(GEMS.includes(q)&&!got.includes(q))got.push(q);F.push({x,y,d,g:got.length,c,q:[...got]});
+   if(q===GOAL)return{F,end:got.length===GEMS.length?'ok':'gems'};if(p[c]==='F')break}
+ }
+ return{F,end:'loop'};
+}
+let botRun=0;
+function robot(msg,fr){
+ onPanel=()=>robot(msg);if(!fr)botRun++;const s=fr||{x:0,y:6,d:0,c:-1},got=(fr&&fr.all)||[],C=36;
+ openPanel(`<p>${T(D('Collect all the crystals and reach the flag. The robot repeats your commands from the start until it gets there. “To the obstacle” stops at rocks and at the edge.','Sammle alle Kristalle ein und komm zur Fahne. Der Roboter wiederholt deine Befehle von vorn, bis er dort ist. «Bis zum Hindernis» stoppt bei Felsen und am Rand.'))}</p><svg id="net" class="bot" viewBox="0 0 ${BW*C} ${BH*C}"><rect width="${BW*C}" height="${BH*C}" rx="8" fill="#a3bf8a"/>${[...Array(BW*BH).keys()].filter(i=>(i%BW+(i/BW|0))%2).map(i=>`<rect x="${i%BW*C}" y="${(i/BW|0)*C}" width="${C}" height="${C}" fill="#8fae7b"/>`).join('')}
+ ${ROCKS.map(xy).map(([x,y])=>`<path d="M${x*C+4} ${y*C+32}q-2-22 13-25t16 25z" fill="#625d6d"/><path d="M${x*C+7} ${y*C+30}q0-17 10-20t9 20z" fill="#938d98"/>`).join('')}
+ ${GEMS.filter(q=>!got.includes(q)).map(xy).map(([x,y])=>`<path d="M${x*C+18} ${y*C+6}l10 11-10 14-10-14z" fill="#3fb4c4"/><path d="M${x*C+18} ${y*C+6}l-10 11 10 3z" fill="#d6fbf6"/>`).join('')}
+ ${(([x,y])=>`<path d="M${x*C+10} ${y*C+32}V5" stroke="#5b3a2e" stroke-width="3"/><path d="M${x*C+11} ${y*C+5}l19 7-19 8z" fill="#ea5138"/>`)(xy(GOAL))}
+ <g transform="translate(${s.x*C+18} ${s.y*C+18}) rotate(${s.d*90})"><rect x="-13" y="-12" width="24" height="24" rx="6" fill="#2d4a6b"/><rect x="-10" y="-9" width="13" height="18" rx="4" fill="#5f8fc0"/><path d="M5-8l11 8-11 8z" fill="#ffd35c"/></g></svg>
+ <div id="prog">${[...Array(MAXCMD).keys()].map(i=>S.prog[i]?`<button data-a="d${i}" class="${s.c===i?'now':''}" aria-label="${T(CMD[S.prog[i]])}">${ci(S.prog[i])}</button>`:'<span></span>').join('')}<svg class="ci" viewBox="0 0 24 24" fill="none" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round" role="img" aria-label="${T(D('Repeats','Wiederholt sich'))}"><path d="M20 12a8 8 0 1 1-3-6M18 1v6h-6"/></svg></div>
+ <div class="row cmds">${Object.keys(CMD).map(c=>`<button data-a="+${c}" ${S.prog.length>=MAXCMD?'disabled':''}>${ci(c)}${T(CMD[c])}</button>`).join('')}</div>${note(msg||D('Tap a command in the program to remove it.','Tippe einen Befehl im Programm an, um ihn zu löschen.'))}<div class="row">${btn('go',D('Start','Start'),`class="go" ${S.prog.length?'':'disabled'}`)}${away()}</div>`);
+ onAct=a=>{
+  if(a[0]==='+'){S.prog.push(a[1]);save();return robot()}
+  if(a[0]==='d'){S.prog.splice(+a[1],1);save();return robot()}
+  const r=runBot(S.prog),id=++botRun;let i=0,all=[];
+  const tick=()=>{if(id!==botRun||$('panel').hidden||S.room!=='robots')return;const q=r.F[i++];if(q){if(q.q){if(q.q.length>all.length)beep(880,.12,'triangle');all=q.q}robot(D('The robot is running …','Der Roboter läuft …'),{...q,all});return setTimeout(tick,150)}
+   if(r.end==='ok')return solved('robot','Robot',D('Beep. All crystals on board. Opening gate.','Piep. Alle Kristalle an Bord. Tor wird geöffnet.'));
+   oops();robot({crash:D('Clonk! The robot walked into something.','Klonk! Der Roboter ist gegen ein Hindernis gelaufen.'),gems:D('It reached the flag, but not with all the crystals.','Er ist bei der Fahne, hat aber nicht alle Kristalle.'),loop:D('The robot never reaches the flag this way.','So kommt der Roboter nie bei der Fahne an.')}[r.end])};
+  tick()};
+}
+const foilGrid=(bits,act)=>`<div class="grid g5"><i></i>${[...'ABCDE'].map(c=>`<b>${c}</b>`).join('')}${[0,1,2,3,4].map(r=>`<b>${r+1}</b>`+[0,1,2,3,4].map(c=>{const i=r*5+c,on=bits[i]==='1',l=`${'ABCDE'[c]}${r+1}: ${T(on?D('dark','dunkel'):D('bright','hell'))}`;return act?`<button data-a="${i}" class="px${on?' on':''}" aria-pressed="${on}" aria-label="${l}"></button>`:`<span class="px${on?' on':''}" role="img" aria-label="${l}"></span>`}).join('')).join('')}</div>`;
+function foil(n){onPanel=()=>foil(n);onAct=null;openPanel(`<h2>${T(D('Sheet {n}','Folie {n}'),{n})}</h2>${foilGrid(n===1?FOIL1:FOIL2)}<p>${T(D('Too fiddly for the journal. You’ll have to copy it yourself.','Zu kniffelig für das Tagebuch. Das musst du selbst abzeichnen.'))}</p>${btn('close','Close')}`)}
+function easel(msg){
+ onPanel=()=>easel(msg);
+ openPanel(`<p>${T(D('Compare both sheets square by square. Different: dark. Same: bright. Tap the dark squares. Sheet 1 hangs in the owl school, sheet 2 right here.','Vergleiche beide Folien Feld für Feld. Verschieden: dunkel. Gleich: hell. Tippe die dunklen Felder an. Folie 1 hängt in der Eulenschule, Folie 2 gleich hier.'))}</p>${foilGrid(S.paint,true)}${note(msg)}<div class="row">${btn('go',D('Done','Fertig'),'class="go"')}${btn('clear','Remove all')}${away()}</div>`);
+ onAct=a=>{
+  if(a==='go'){if(S.paint===HEART)return solved('pic','Wick',D('A heart! Somebody left it here for whoever comes this far.','Ein Herz! Das hat jemand für die hiergelassen, die es so weit schaffen.'));
+   const n=[...S.paint].filter((b,i)=>b!==HEART[i]).length;oops();return easel(n<4?D('Nearly! Only a few squares are wrong.','Fast! Nur wenige Felder stimmen noch nicht.'):D('That isn’t the picture yet. Compare square by square.','Das ist noch nicht das Bild. Vergleiche Feld für Feld.'))}
+  if(a==='clear')S.paint='0'.repeat(25);else{const w=[...S.paint];w[a]=w[a]==='1'?'0':'1';S.paint=w.join('');beep(w[a]==='1'?300:480,.04,'square',.04)}
+  save();easel()};
+}
+function use3(e,t){
+ const shut=D('The gate is shut.','Das Tor ist zu.');
+ if(!e){
+  if(t==='O')S.f.lit?say('Wick',D('The dome is wide open, and the sky is full of stars.','Die Kuppel ist weit offen, und der Himmel ist voller Sterne.')):sky();
+  else if(t==='L'){if(S.room==='shadow'){S.f.ladder=true;chime();say('Wick',D('The ladder leads straight down to the owl school.','Die Leiter führt direkt hinunter zur Eulenschule.'))}else say('Wick','There is a rope ladder, but it’s rolled up at the top.')}
+  else say('Wick',{J:D('It only opens once all the bridges have sunk.','Es geht erst auf, wenn alle Stege versunken sind.'),1:D('The teacher won’t open the gate until everyone is sitting down.','Die Lehrerin öffnet das Tor erst, wenn alle sitzen.'),2:D('The handle is missing. Someone must have buried it.','Die Klinke fehlt. Jemand muss sie vergraben haben.'),3:D('The frog is guarding this gate.','Dieses Tor bewacht der Frosch.'),5:D('Locked. One of the ravens has the key.','Abgeschlossen. Einer der Raben hat den Schlüssel.')}[t]||shut);
+  return;
+ }
+ const k=e.k;
+ if(k==='sign')say('Sign',...e.t);
+ if(k==='plaque'){const p=PLAQUES[e.n],neu=!S.notes.includes(e.n);if(neu){S.notes.push(e.n);beep(900,.25,'triangle')}
+  say('Star plaque',p[1],p[0]?'Wick copies it into the journal.':D('The letters glow and fade. Note this one yourself before you forget it!','Die Schrift leuchtet auf und verblasst. Notier dir das selbst, bevor du es vergisst!'))}
+ if(k==='teacher'||k==='perch')S.f.seats?say('Teacher',D('Hush, we’re reading.','Pst, wir lesen gerade.')):k==='perch'?seats():say('Teacher',D('My seven pupils have forgotten where they sit.','Meine sieben Schüler haben vergessen, wo sie sitzen.'),D('Luckily there are three photos. Some were taken from behind, though.','Zum Glück gibt es drei Fotos. Manche wurden allerdings von hinten gemacht.'),D('Go to the perch when you know the order. I count from the left, seen from the front.','Geh zur Stange, wenn du die Reihenfolge weisst. Ich zähle von links, von vorne gesehen.'));
+ if(k==='photo')photo(e.i);if(k==='foil')foil(e.n);
+ if(k==='mole'||k==='mound')S.f.dug?say('Mole',D('I need to find a new treasure first.','Ich muss mir zuerst einen neuen Schatz suchen.')):mole();
+ if(k==='frog')S.f.hop?say('Frog',D('Again tomorrow!','Morgen gleich noch einmal!')):frog();
+ if(k==='torch')say('Wick',e.i===2?D('This torch has gone out.','Diese Fackel ist ausgegangen.'):D('Nice and warm.','Schön warm.'));
+ if(k==='raven')S.f.truth?say('Raven','Krah.'):raven(e.i);
+ if(k==='robot'||k==='console')S.f.robot?say('Robot',D('Beep. Break time.','Piep. Pause.')):robot();
+ if(k==='easel')S.f.pic?say('Wick',D('A dark heart on a bright background.','Ein dunkles Herz auf hellem Grund.')):easel();
+}
+for(const[a,b]of[['Remove all','Alle wegnehmen'],['Nothing written down yet. Have paper and a pencil ready!','Noch nichts notiert. Leg Papier und Bleistift bereit!'],['Teacher','Lehrerin'],['Mole','Maulwurf'],['Robot','Roboter'],['Star plaque','Sterntafel']])D(a,b);
+
 /* ---------- Drawing ---------- */
 const cv=$('c'),g=cv.getContext('2d'),Q=2;cv.width=W*TS*Q;cv.height=H*TS*Q;
 const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -600,7 +830,7 @@ function glyph(c,k,x,y,s,f){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=c
 // Glyphs with cut-outs need their own layer
 const mark=(k,f)=>spr('g'+k+f,28,28,c=>glyph(c,k,14,14,1.15,f));
 const slab=(k,lit)=>spr('slab'+k+lit,48,64,c=>{oval(c,28,58,20,5,SH);c.fillStyle='#575266';c.beginPath();c.moveTo(7,58);c.lineTo(7,22);c.quadraticCurveTo(8,5,25,5);c.quadraticCurveTo(43,5,43,22);c.lineTo(43,58);c.fill();c.fillStyle='#8a8494';c.beginPath();c.moveTo(7,58);c.lineTo(7,22);c.quadraticCurveTo(8,5,23,5);c.quadraticCurveTo(38,6,38,22);c.lineTo(38,58);c.fill();line(c,'#b8b2bb',2,10,24,13,14,20,9);c.drawImage(mark(k,lit?'#ffe9a3':'#3f3a50'),8.5,17,28,28)});
-const wall=r=>spr('wall'+r,48,64,c=>{const p=r==='ruins'?['#7d6883','#5a4965','#a792a9']:r==='tiles'?['#4f7f96','#355c74','#8fb7c2']:['#9a917f','#6d6660','#c4b99f'];box(c,0,8,48,56,2,p[1]);box(c,0,4,48,24,3,p[0]);box(c,1,4,46,4,2,p[2]);for(const[x,y,w]of[[2,31,22],[27,31,19],[2,42,13],[18,42,20],[41,42,6],[2,53,24],[29,53,17]])box(c,x,y,w,9,2,p[0])});
+const wall=r=>spr('wall'+r,48,64,c=>{const p=r==='ruins'?['#7d6883','#5a4965','#a792a9']:r==='court'?['#5b5f7c','#42455f','#8a8fb0']:r==='tiles'?['#4f7f96','#355c74','#8fb7c2']:['#9a917f','#6d6660','#c4b99f'];box(c,0,8,48,56,2,p[1]);box(c,0,4,48,24,3,p[0]);box(c,1,4,46,4,2,p[2]);for(const[x,y,w]of[[2,31,22],[27,31,19],[2,42,13],[18,42,20],[41,42,6],[2,53,24],[29,53,17]])box(c,x,y,w,9,2,p[0])});
 const pillar=()=>spr('pillar',48,84,c=>{oval(c,28,77,20,6,SH);box(c,6,66,36,13,3,'#6a5676');box(c,11,14,26,54,3,'#b3a0b2');box(c,26,14,11,54,3,'#8b7690');line(c,'#cdbccb',2,15,18,15,64);line(c,'#9d889f',2,21,18,21,64);poly(c,'#c6b5c5',8,16,12,6,22,10,31,4,40,9,40,18,8,18)});
 const plank=()=>spr('plank',48,48,c=>{c.translate(24,28);c.rotate(-.35);box(c,-19,-2,38,13,2,SH);box(c,-20,-6,38,13,2,'#8c5737');box(c,-20,-6,38,9,2,'#c98a57');line(c,'#8c5737',1.5,-14,-2,8,-2)});
 const lens=()=>spr('lens',32,32,c=>{oval(c,16,16,14,14,'#a8641f');oval(c,16,16,11,11,'#7fd0d6');oval(c,12,11,4,3,'#f4ffff');oval(c,19,20,5,4,'#b9eeee')});
@@ -630,7 +860,7 @@ function wick(x,y,d,walk){
  const lx=k<0?-15:15;line(c,'#b8351f',5,lx*.55,-22,lx,-17);line(c,'#27323f',1.5,lx,-17,lx,-13);box(c,lx-4.5,-13,9,11,2,'#27323f');box(c,lx-3,-11.5,6,7.5,1.5,'#ffe38c');
  c.restore();
 }
-const HILL=['head','glass','barrels'];
+const HILL=['head','glass','barrels','shadow','stars'];
 function ground(r){return spr('ground'+r,W*TS,H*TS,c=>{
  const R=ROOMS[r],q=rnd(r.length*977+R.at[0]*31+7),gr=c.createLinearGradient(0,0,W*TS,H*TS);gr.addColorStop(0,R.ground[0]);gr.addColorStop(1,R.ground[1]);c.fillStyle=gr;c.fillRect(0,0,W*TS,H*TS);
  const is=(x,y,s)=>s.includes(tile(r,x,y)||' ');
@@ -638,15 +868,15 @@ function ground(r){return spr('ground'+r,W*TS,H*TS,c=>{
   for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]])if(is(x+a,y+b,s)||x+a<0||y+b<0||x+a>=W||y+b>=H)c.fillRect(X+(a>0?TS/2:a<0?-pad:-pad),Y+(b>0?TS/2:-pad),a?TS/2+pad:TS+pad*2,b?TS/2+pad:TS+pad*2)}};
  // tone patches
  for(let i=0;i<26;i++){c.globalAlpha=.13;oval(c,q()*720,q()*480,30+q()*60,12+q()*22,i%2?'#fff3cf':'#2a3a50')}c.globalAlpha=1;
- if(r==='ant')return antGround(c);
- if(r==='ruins'||r==='tiles')for(let y=0;y<H;y++)for(let x=0;x<W;x++){c.globalAlpha=.25+q()*.3;box(c,x*TS+2,y*TS+2,44,44,4,r==='tiles'?(x+y)%2?'#ecdcbb':'#a98d78':q()<.5?'#c3adb6':'#8b7488');c.globalAlpha=1;if(q()<.12)line(c,'#7a6580',1.5,x*TS+8,y*TS+10,x*TS+20,y*TS+22,x*TS+17,y*TS+36)}
+ if(r==='ant')return antGround(c);if(r==='fog')return fogGround(c);
+ if(r==='ruins'||r==='tiles'||r==='court')for(let y=0;y<H;y++)for(let x=0;x<W;x++){c.globalAlpha=.25+q()*.3;box(c,x*TS+2,y*TS+2,44,44,4,r==='court'?q()<.5?'#a4a8c2':'#666a88':r==='tiles'?(x+y)%2?'#ecdcbb':'#a98d78':q()<.5?'#c3adb6':'#8b7488');c.globalAlpha=1;if(q()<.12)line(c,'#7a6580',1.5,x*TS+8,y*TS+10,x*TS+20,y*TS+22,x*TS+17,y*TS+36)}
  flat('s','#d79f78',0);
  if(r==='ice'){flat('i','#f6fbfb',5);flat('i','#8fc7d6',0);c.globalAlpha=.55;for(let i=0;i<38;i++){const x=50+q()*600,y=50+q()*370;if(is(x/TS|0,y/TS|0,'i')&&is((x+46)/TS|0,(y-24)/TS|0,'i'))line(c,i%3?'#c3e6ec':'#e9f8f8',i%3?2:4,x,y,x+20+q()*24,y-10-q()*12)}c.globalAlpha=1}
  const sea=r==='wood'?['#7fb9a4','#1f6470']:['#f3e6c8','#25727c'];
  flat('w~=',sea[0],r==='wood'?3:5);flat('w~=',sea[1],0);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*TS,Y=y*TS,t=tile(r,x,y);
   if('w~='.includes(t)){c.globalAlpha=.5;for(let i=0;i<2;i++){const a=X+6+q()*24,b=Y+8+q()*32;line(c,'#63b0b0',2,a,b,a+5,b-2,a+10,b)}c.globalAlpha=1}
-  if('.s'.includes(t)&&!['ruins','ice','tiles'].includes(r)){
+  if('.s'.includes(t)&&!['ruins','ice','tiles','court'].includes(r)){
    const n=q();if(R.sand||r==='beach'){if(n<.12){oval(c,X+14+q()*20,Y+14+q()*20,4,3,'#fbe9cd')}else if(n<.3)line(c,'#c98c66',2,X+8,Y+30,X+18,Y+27,X+30,Y+30)}
    else{for(let i=0;i<2+n*3;i++){const a=X+6+q()*36,b=Y+10+q()*32;line(c,R.leaf[2],2,a-3,b-5,a,b,a+3,b-6)}if(n>.72&&r!=='head'||n>.9){const a=X+10+q()*26,b=Y+12+q()*22,f=r==='wood'?'#e9d9c0':q()<.5?'#f6d3c4':'#f2c14e';for(let i=0;i<4;i++)oval(c,a+Math.cos(i*1.57)*3.2,b+Math.sin(i*1.57)*3.2,2.6,2.6,f);oval(c,a,b,1.8,1.8,'#a4412f')}}}
   if(t==='^'||t==='L'){const lite=HILL.includes(r);c.fillStyle=lite?'#6f5a5c':'#8d6a62';c.fillRect(X,Y,TS+1,TS+1);if(!lite||q()<2){for(let i=0;i<3;i++)box(c,X+q()*26,Y+4+i*15,16+q()*12,11,4,i%2?'#a07c70':'#7a5a57')}
@@ -713,6 +943,68 @@ function glow2(now){ // finale of part two: coloured rays, and the lighthouse an
  const x=662,y=54;poly(g,'#f2e6d0',x-6,y,x-4,y-26,x+4,y-26,x+6,y);poly(g,'#d8472f',x-5.4,y-8,x-4.8,y-16,x+4.8,y-16,x+5.4,y-8);oval(g,x,y-29,6+Math.sin(now/300),6+Math.sin(now/300),'#fff0a8');oval(g,x,y+2,22,5,'#4f7a62');
 }
 
+/* ---------- Part three: drawing ---------- */
+function fogGround(c){
+ const q=rnd(31),gr=c.createLinearGradient(0,0,0,480);gr.addColorStop(0,'#4f8698');gr.addColorStop(1,'#2d5a72');c.fillStyle=gr;c.fillRect(0,0,720,480);
+ for(let i=0;i<34;i++){c.globalAlpha=.1;oval(c,q()*720,q()*480,60+q()*80,12+q()*16,'#e8f4f4')}c.globalAlpha=1;
+ for(let i=0;i<60;i++){const x=q()*700,y=q()*470;line(c,'#7fb4bf55',2,x,y,x+5,y-2,x+10,y)}
+ const isle=(x,y,w)=>{oval(c,x+3,y+10,w,w*.72,'#24485a');oval(c,x,y+5,w,w*.72,'#7a6a5c');oval(c,x,y,w,w*.72,'#79a878');oval(c,x-w*.2,y-w*.16,w*.55,w*.34,'#97c08c');for(let i=0;i<4;i++){const a=x-w*.6+q()*w*1.2,b=y-4+q()*14;line(c,'#4a8a78',2,a-3,b-5,a,b,a+3,b-6)}};
+ for(let a=0;a<5;a++)for(let r=0;r<3;r++)isle((1+3*a)*48+24,(2+3*r)*48+26,34);
+ isle(12,266,40);isle(24,226,28);isle(706,266,40);isle(700,222,30);
+}
+const plaqueS=on=>spr('plaque'+on,48,62,c=>{oval(c,27,56,17,5,SH);poly(c,'#2b3560',10,56,7,18,24,5,41,18,38,56);poly(c,'#45548f',10,56,7,18,24,5,28,8,26,56);line(c,on?'#ffe9a3':'#8ea2d8',2.5,10,56,7,18,24,5,41,18,38,56);glyph(c,'star',24,28,1.05,on?'#ffe07a':'#c9d6ff');line(c,'#c9d6ff',2,16,43,32,43);line(c,'#c9d6ff',2,18,48,30,48)});
+const owlS=(col,i)=>spr('owl'+i,46,52,c=>{oval(c,23,30,15,17,col);poly(c,col,9,6,17,13,10,22);poly(c,col,37,6,29,13,36,22);oval(c,23,36,9,10,'#ffffff55');oval(c,17,20,7,7,'#fff8e6');oval(c,29,20,7,7,'#fff8e6');oval(c,18,20,3,3.2,'#27202b');oval(c,28,20,3,3.2,'#27202b');poly(c,'#e58a2f',20,24,26,24,23,30);line(c,'#0003',3,10,28,10,38);line(c,'#0003',3,36,28,36,38)});
+const teacherS=()=>spr('teacher',56,68,c=>{oval(c,30,62,20,5,SH);oval(c,28,42,19,20,'#8b6f58');poly(c,'#8b6f58',10,14,20,20,12,32);poly(c,'#8b6f58',46,14,36,20,44,32);oval(c,28,48,12,12,'#d9c4a2');for(const x of[20,36]){oval(c,x,28,9,9,'#f0c55a');oval(c,x,28,7.4,7.4,'#fff8e6');oval(c,x,28,3.2,3.4,'#27202b')}poly(c,'#e58a2f',24,34,32,34,28,41);poly(c,'#27323f',10,13,28,5,46,13,28,20);line(c,'#ea5138',2.5,44,13,46,23)});
+const photoS=i=>spr('photo'+i,50,60,c=>{oval(c,27,55,16,4,SH);line(c,'#5b3a2e',4,14,56,24,10);line(c,'#5b3a2e',4,38,56,26,10);box(c,3,10,44,32,2,'#5b3a2e');box(c,6,13,38,26,1,'#f7ecd0');PHOTOS[i].o.forEach((o,j)=>{oval(c,13+j*12,28,5,7,OWLS[o][1]);if(!PHOTOS[i].b){oval(c,11.4+j*12,25,1.3,1.3,'#27202b');oval(c,14.6+j*12,25,1.3,1.3,'#27202b')}})});
+const foilS=n=>spr('foil'+n,54,66,c=>{oval(c,29,60,20,4,SH);box(c,8,50,5,12,1,'#5b3a2e');box(c,41,50,5,12,1,'#5b3a2e');box(c,2,4,50,50,3,'#3a355c');const b=n===1?FOIL1:FOIL2;for(let i=0;i<25;i++)box(c,6+i%5*8.6,8+(i/5|0)*8.6,7.8,7.8,1,b[i]==='1'?'#6a5fa8':'#e9e4f6')});
+const easelS=()=>spr('easel',56,70,c=>{oval(c,30,64,20,4,SH);line(c,'#7a4e36',4,10,66,26,6);line(c,'#7a4e36',4,46,66,30,6);box(c,4,14,48,38,2,'#7a4e36');box(c,8,18,40,30,1,'#e9e4f6');for(let i=0;i<4;i++)line(c,'#b9b0d8',1,8+i*10,18,8+i*10,48);for(let i=0;i<3;i++)line(c,'#b9b0d8',1,8,25+i*8,48,25+i*8)});
+const moundS=()=>spr('mound',46,38,c=>{oval(c,24,32,20,5,SH);c.fillStyle='#6b4634';c.beginPath();c.moveTo(3,33);c.quadraticCurveTo(12,5,23,5);c.quadraticCurveTo(34,5,43,33);c.fill();c.fillStyle='#8a5f43';c.beginPath();c.moveTo(3,33);c.quadraticCurveTo(12,5,23,5);c.quadraticCurveTo(24,18,27,33);c.fill();oval(c,18,14,3,2,'#ab7d5c');oval(c,13,24,3,2,'#ab7d5c')});
+const moleS=()=>spr('mole',52,58,c=>{oval(c,28,52,19,5,SH);oval(c,26,36,17,18,'#4a4660');oval(c,26,22,13,12,'#5a5672');oval(c,26,27,7,5,'#f0a9a0');oval(c,26,24.5,3.6,2.8,'#d8573f');for(const x of[20,32]){oval(c,x,19,4.4,4.4,'#27202b');oval(c,x,19,3.2,3.2,'#cfe6ea')}oval(c,9,38,6,5,'#f0a9a0');oval(c,43,38,6,5,'#f0a9a0');box(c,15,7,22,6,3,'#f0c55a');oval(c,26,8,4,4,'#fff6cf')});
+const frogS=()=>spr('frog',50,46,c=>{oval(c,27,40,19,5,SH);oval(c,25,29,16,12,'#ea5138');oval(c,10,35,7,5,'#c93e28');oval(c,40,35,7,5,'#c93e28');oval(c,16,15,7,7,'#ea5138');oval(c,34,15,7,7,'#ea5138');oval(c,16,14,4,4,'#fff8e6');oval(c,34,14,4,4,'#fff8e6');oval(c,17,14,2,2.4,'#27202b');oval(c,33,14,2,2.4,'#27202b');c.strokeStyle='#7d2415';c.lineWidth=2;c.beginPath();c.arc(25,24,8,.4,2.74);c.stroke()});
+const ravenS=i=>spr('raven'+i,56,72,c=>{oval(c,29,66,18,4,SH);box(c,12,48,32,17,3,'#5b5f7c');box(c,12,48,20,17,3,'#7d82a0');c.fillStyle='#23222f';c.beginPath();c.moveTo(16,46);c.quadraticCurveTo(12,24,26,18);c.quadraticCurveTo(44,20,44,48);c.closePath();c.fill();oval(c,24,16,10,9.5,'#2f2e3f');poly(c,'#e0a53a',16,13,2,18,16,21);oval(c,22,14,2.2,2.4,'#fff');line(c,'#45445a',3,28,30,38,46);box(c,15,24,20,6,3,RAVEN[i])});
+const torchS=()=>spr('torch',36,64,c=>{oval(c,20,58,11,4,SH);box(c,15,22,7,36,2,'#5b3a2e');box(c,15,22,3,36,1,'#8c5737');box(c,10,16,17,10,3,'#4a4552')});
+const robotS=()=>spr('robot',50,60,c=>{oval(c,27,54,18,5,SH);box(c,10,46,10,9,3,'#27323f');box(c,30,46,10,9,3,'#27323f');box(c,8,26,34,22,5,'#2d4a6b');box(c,8,26,22,22,5,'#5f8fc0');box(c,12,8,26,18,6,'#5f8fc0');box(c,15,12,20,9,4,'#17303a');oval(c,20,16.5,2.4,2.4,'#ffd35c');oval(c,30,16.5,2.4,2.4,'#ffd35c');line(c,'#27323f',2,25,8,25,3);oval(c,25,3,2.6,2.6,'#ea5138')});
+const consoleS=()=>spr('console',56,58,c=>{oval(c,30,52,22,5,SH);box(c,18,34,20,18,2,'#4a4552');box(c,4,8,48,30,4,'#6d6a7c');box(c,8,12,40,20,2,'#17303a');for(let i=0;i<5;i++)box(c,10.5+i*7.4,16,5.6,12,1,['#ea5138','#ffd35c','#5cc3e6','#5cc3e6','#ffd35c'][i])});
+function observatory(X,Y,now){
+ const lit=S.f.lit;oval(g,X+10,Y-2,82,12,SH);box(g,X-66,Y-86,132,86,[4,4,0,0],'#cfd6e6');box(g,X+22,Y-86,44,86,[0,4,0,0],'#9aa6c4');box(g,X-72,Y-94,144,12,4,'#5b6ba0');
+ g.save();g.beginPath();g.ellipse(X,Y-94,62,68,0,Math.PI,0);g.closePath();g.fillStyle='#3d5f96';g.fill();g.clip();oval(g,X-22,Y-118,34,46,'#5b82bd');if(lit){box(g,X-15,Y-170,30,80,0,'#0f1c3c');for(let i=0;i<7;i++)oval(g,X-9+(i*7)%19,Y-156+i*9,1.6,1.6,'#fff6cf')}else line(g,'#2b4676',3,X,Y-166,X,Y-94);g.restore();
+ if(lit){g.save();g.translate(X+2,Y-112);g.rotate(-.7);box(g,-8,-10,66,18,4,'#e0a53a');box(g,48,-13,12,24,3,'#a8641f');g.restore()}
+ for(const x of[-46,38])box(g,X+x,Y-62,16,24,[8,8,0,0],lit?'#ffd879':'#2b3560');
+ box(g,X-17,Y-46,34,46,[17,17,0,0],'#5b6ba0');box(g,X-12,Y-41,24,41,[12,12,0,0],lit?'#ffd879':'#1c2547');if(!lit)glyph(g,'star',X,Y-24,.8,'#c9d6ff');
+}
+function draw3(now,r,add){
+ const post=(X,Y)=>{for(let i=0;i<4;i++)box(g,X+16,Y-14+i*15,16,17,2,i%2?'#4d6088':'#6b7fae');box(g,X+12,Y+4,24,6,2,'#2b3560');box(g,X+12,Y+30,24,6,2,'#2b3560');glyph(g,'star',X+24,Y+20,.7,'#ffe07a')};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=tile(r,x,y),X=x*TS,Y=y*TS;
+  if('J12567'.includes(t))add(y,()=>{if(S.f[GATES[t]])box(g,X+14,Y-14,20,8,2,'#2b3560');else post(X,Y)});
+  if(t==='3')add(y,()=>S.f.hop?box(g,X-2,Y-18,52,8,2,'#5a4a42'):gateFront(X,Y,'#6b7fae'))}
+ if(r==='fog'){BR.forEach(([[a,b],[c,d]],i)=>{const x0=(1+3*a)*48+24,y0=(2+3*b)*48+24,h=b===d,gone=!S.f.fog&&S.br.includes(i);
+   const px=h?x0+30:x0-13,py=h?y0-13:y0+24,n=9,L=h?84:96;
+   if(gone){for(let k=0;k<2;k++)box(g,h?px+k*(L-6):px+10,h?py+10:py+k*(L-6),6,6,2,'#24485a');return}
+   box(g,px+2,py+5,h?L:26,h?26:L,3,'#1f435455');for(let k=0;k<n;k++){const f=k%2?'#c98a57':'#b97b4b';h?box(g,px+k*L/n,py,L/n-1.5,26,2,f):box(g,px,py+k*L/n,26,L/n-1.5,2,f)}
+   if(ONEWAY[i]&&!S.f.fog){const s=ONEWAY[i]===''+a+b?1:-1,mx=px+(h?L/2:13),my=py+(h?13:L/2);g.save();g.translate(mx,my);g.rotate(h?(s>0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2));poly(g,'#f7ecd0',-19,-10,4,-10,4,-15,22,0,4,15,4,10,-19,10);poly(g,'#c93e28',-16,-6.5,7,-6.5,7,-9,17,0,7,9,7,6.5,-16,6.5);g.restore()}});
+  for(let i=0;i<6;i++){g.globalAlpha=.1;oval(g,((now/60+i*150)%900)-90,60+i*76,110,17,'#fff')}g.globalAlpha=1}
+ if(r==='pond')for(let i=0;i<12;i++){const x=4*48+36+(i%4)*72,y=3*48+38+(i>>2)*78;g.fillStyle='#1b4f59';g.beginPath();g.ellipse(x+2,y+4,25,18,0,0,7);g.fill();g.fillStyle=S.f.hop?'#8fd06c':'#5da866';g.beginPath();g.moveTo(x,y);g.ellipse(x,y,25,18,0,.25,6);g.fill();if(i%5===1){for(let k=0;k<5;k++)oval(g,x-6+Math.cos(k*1.26)*5,y-4+Math.sin(k*1.26)*4,4,3,'#f3c3d2');oval(g,x-6,y-4,2.4,2,'#f0c55a')}}
+ if(r==='school')add(4,()=>{box(g,4*48-6,4*48+26,7*48+12,9,3,'#5b3a2e');box(g,4*48-6,4*48+26,7*48+12,4,2,'#8c5737');for(const x of[4,7.4,10.8])box(g,x*48,4*48+32,7,16,1,'#5b3a2e')});
+ for(const e of ENTS)if(e.r===r){const X=e.x*TS,Y=e.y*TS,k=e.k;add(e.y+(k==='perch'?.001:0),()=>{
+  if(k==='plaque')put(plaqueS(S.notes.includes(e.n)),X,Y-14);
+  if(k==='teacher')put(teacherS(),X-4,Y-20+Math.sin(now/700));
+  if(k==='perch'){if(S.f.seats){const o=SEATS[e.i];put(owlS(OWLS[o][1],o),X+1,Y-19+Math.sin(now/600+e.i))}else{g.fillStyle='#4a2a22';g.font='700 15px Andika,Verdana,sans-serif';g.textAlign='center';g.textBaseline='middle';oval(g,X+24,Y+12,11,11,'#f7ecd0');g.fillStyle='#4a2a22';g.fillText(e.i+1,X+24,Y+13)}}
+  if(k==='photo')put(photoS(e.i),X-1,Y-12);if(k==='foil')put(foilS(e.n),X-3,Y-18);if(k==='easel')put(easelS(),X-4,Y-22);
+  if(k==='mound')put(moundS(),X+1,Y+8);if(k==='mole')put(moleS(),X-2,Y-10+Math.sin(now/500));
+  if(k==='frog')put(frogS(),X-1,Y+2-Math.max(0,Math.sin(now/500))*6);
+  if(k==='torch'){put(torchS(),X+6,Y-14);if(e.i!==2){const f=Math.sin(now/90+e.i)*2;oval(g,X+24,Y-6,16,17,'#ffb84a33');oval(g,X+24,Y-6,7,11+f,'#ea7a38');oval(g,X+24,Y-3,4,7+f*.6,'#ffe07a')}else{oval(g,X+25,Y-12-(now/60)%14,3,3,'#9aa0b855')}}
+  if(k==='raven')put(ravenS(e.i),X-4,Y-22);
+  if(k==='robot')put(robotS(),X-1,Y-12);if(k==='console')put(consoleS(),X-4,Y-10);
+ })}
+ if(r==='stars')add(3,()=>observatory(312,192,now));
+}
+const WICKSTARS=[[0,-26],[-9,-14],[9,-14],[-13,8],[13,8],[-6,20],[6,20],[24,2]];
+function glow3(now){ // finale: stars everywhere, and a new constellation shaped like Wick with the lantern
+ const p=Math.min(1,(now-ending)/4000);for(let i=0;i<46;i++){g.globalAlpha=(.35+.65*Math.abs(Math.sin(now/600+i*1.7)))*p;oval(g,(i*137)%720,(i*89)%200,1.8,1.8,'#fff6cf')}g.globalAlpha=1;
+ const z=g.createLinearGradient(312,30,420,-60);z.addColorStop(0,'#fff3b0aa');z.addColorStop(1,'#fff3b000');g.fillStyle=z;g.beginPath();g.moveTo(330,62);g.lineTo(520,-60);g.lineTo(640,-20);g.fill();
+ g.save();g.translate(610,62);g.scale(1.5,1.5);g.globalAlpha=p;const L=(...q)=>line(g,'#ffe9a3',1.4,...q.flatMap(i=>WICKSTARS[i]));L(1,0,2,4,6,5,3,1);L(2,7);WICKSTARS.forEach(([x,y],i)=>oval(g,x,y,i===7?4.4:2.8,i===7?4.4:2.8,i===7?'#ff9d5c':'#fff'));g.restore();g.globalAlpha=1;
+}
+
 function draw(now){
  const r=S.room,R=ROOMS[r],lit=S.f.lit;g.setTransform(Q,0,0,Q,0,0);put(ground(r),0,0);
  let px=S.x,py=S.y,walk=0;if(anim&&!anim.wait){const t=anim.t;px=anim.fx+(S.x-anim.fx)*t;py=anim.fy+(S.y-anim.fy)*t;walk=tile(r,S.x,S.y)==='i'?0:(S.steps%2?t:-t)}
@@ -722,7 +1014,7 @@ function draw(now){
  if(r==='beach'&&S.f.bridge)for(let i=0;i<8;i++){box(g,10*TS-6+i*13.4,5*TS+5,12,40,2,'#7a4e36');box(g,10*TS-6+i*13.4,5*TS+4,11,36,2,i%2?'#c98a57':'#b97b4b')}
  if(r==='beach'&&!S.f.bridge)for(const x of[10*TS-2,12*TS-8]){box(g,x,5*TS,9,16,3,'#6b4634');box(g,x,5*TS+30,9,16,3,'#6b4634')}
  if(S.f.ladder)for(let y=0;y<H;y++)if(tile(r,7,y)==='L'){const X=7*TS,Y=y*TS;line(g,'#ecd9ae',3,X+12,Y,X+12,Y+48);line(g,'#ecd9ae',3,X+36,Y,X+36,Y+48);for(let i=0;i<4;i++)line(g,'#c98a57',4,X+12,Y+6+i*12,X+36,Y+6+i*12)}
- if((r==='head'||r==='barrels')&&!S.f.ladder){oval(g,7*TS+24,9*TS+8,17,8,'#7a4e36');oval(g,7*TS+24,9*TS+5,17,8,'#ecd9ae');oval(g,7*TS+24,9*TS+5,8,3.5,'#a87b4d')}
+ if((r==='head'||r==='barrels'||r==='shadow')&&!S.f.ladder){oval(g,7*TS+24,9*TS+8,17,8,'#7a4e36');oval(g,7*TS+24,9*TS+5,17,8,'#ecd9ae');oval(g,7*TS+24,9*TS+5,8,3.5,'#a87b4d')}
  if(r==='ruins'){line(g,'#6a5676',3,6*TS+24,7*TS+44,1*TS+30,7*TS+44,1*TS+30,4*TS+24,30,4*TS+24);if(S.f.door)line(g,'#ffe9a3',2,6*TS+24,7*TS+44,1*TS+30,7*TS+44,1*TS+30,4*TS+24,30,4*TS+24)}
  for(const i of ITEMS)if(i.r===r&&!S.got.includes(i.id)){const X=i.x*TS,Y=i.y*TS;if(i.k==='lens'){const z=Math.sin(now/300)*3;put(lens(),X+8,Y+4+z);line(g,'#fff',2,X+38,Y+4,X+38,Y+12);line(g,'#fff',2,X+34,Y+8,X+42,Y+8)}else put(plank(),X,Y)}
  // standing things, sorted by row
@@ -749,16 +1041,16 @@ function draw(now){
   if(e.k==='mirror'){const s=S.m[e.m];oval(g,X+27,Y+41,20,6,SH);oval(g,X+24,Y+37,17,8,'#5a4965');oval(g,X+24,Y+34,17,8,'#8b7690');
    const a=s<0?[X+7,Y+4,X+41,Y+36]:[X+7,Y+36,X+41,Y+4];line(g,'#a8641f',11,...a);line(g,'#8fdbe0',6,...a);line(g,'#f0ffff',2,a[0]+4,a[1]-(s<0?-1:5),a[2]-14,a[3]-(s<0?16:-11))}
  })}
- if(S.part===2)draw2(now,r,add);
+ if(S.part===2)draw2(now,r,add);if(S.part===3)draw3(now,r,add);
  add(py+.01,()=>wick(px*TS,py*TS,S.d,walk));
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
  // dusk, with Wick's lantern keeping a warm circle clear
  const cx=px*TS+26,cy=py*TS+22,n=R.night*(lit?.35:1),sh=g.createRadialGradient(cx,cy,40,cx,cy,250);sh.addColorStop(0,`rgba(255,196,110,${n*.35})`);sh.addColorStop(.45,`rgba(40,34,86,${n*.45})`);sh.addColorStop(1,`rgba(24,22,72,${n})`);g.fillStyle=sh;g.fillRect(0,0,720,480);
  if(r==='ruins'){const b=beam().pts.map(p=>[p[0]*TS+24,p[1]*TS+20]).flat();line(g,'#ffe08a55',15,...b);line(g,'#ffeeb0',6,...b);line(g,'#fff',2,...b)}
- if(r==='wood'||r==='head')for(let i=0;i<12;i++){const a=now/2400+i*2.1;g.globalAlpha=.4+.6*Math.abs(Math.sin(now/700+i));oval(g,60+(i*173)%600+Math.sin(a)*26,90+(i*97)%330+Math.cos(a*1.3)*18,2.4,2.4,'#fff2a0')}g.globalAlpha=1;
+ if(r==='wood'||r==='head'||r==='pond'||r==='school'||r==='stars')for(let i=0;i<12;i++){const a=now/2400+i*2.1;g.globalAlpha=.4+.6*Math.abs(Math.sin(now/700+i));oval(g,60+(i*173)%600+Math.sin(a)*26,90+(i*97)%330+Math.cos(a*1.3)*18,2.4,2.4,'#fff2a0')}g.globalAlpha=1;
  if(lit&&r==='head'){const a=now/2600,X=312,Y=38;for(const o of[0,Math.PI]){const z=g.createRadialGradient(X,Y,10,X,Y,620);z.addColorStop(0,'#fff3b0cc');z.addColorStop(1,'#fff3b000');g.fillStyle=z;g.beginPath();g.moveTo(X,Y);g.lineTo(X+Math.cos(a+o-.13)*700,Y+Math.sin(a+o-.13)*700);g.lineTo(X+Math.cos(a+o+.13)*700,Y+Math.sin(a+o+.13)*700);g.fill()}oval(g,X,Y+4,15,15,'#fffbe0');
   const k=Math.min(1,(now-ending)/5000);for(const[x,y,s]of[[600,18,1],[90,30,.8],[25,190,.7]]){g.save();g.translate(x-(1-k)*50*(x>360?-1:1),y);g.scale(s,s);poly(g,'#7a4e36',-16,8,16,8,10,16,-10,16);poly(g,'#f7ecd0',-1,-18,-1,6,-14,6);poly(g,'#ea5138',2,-14,2,6,12,6);g.restore()}}
- if(lit&&r==='glass')glow2(now);
+ if(lit&&r==='glass')glow2(now);if(lit&&r==='stars')glow3(now);
  // prompt over whatever Wick can use
  const u=!busy()&&!anim&&facing();if(u){const X=u[0]*TS+24,Y=Math.max(20,u[1]*TS-20+Math.sin(now/260)*2);box(g,X-12,Y-13,24,24,7,'#f7ecd0');poly(g,'#f7ecd0',X-5,Y+10,X+5,Y+10,X,Y+16);g.fillStyle='#b2331d';g.font='700 16px Andika,Verdana,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('E',X,Y)}
 }
@@ -791,13 +1083,14 @@ document.querySelectorAll('#pad [data-d]').forEach(b=>{const d=b.dataset.d.split
 $('act').onclick=use;$('talk').onclick=()=>{advance();$('talk').blur()};
 $('journal').onclick=()=>{if(playing&&!busy())journal()};
 $('hint').onclick=()=>{if(busy())return;const h=HINTS[S.room](S),k=S.room+h.length,i=Math.min(S.hint[k]??0,h.length-1);S.hint[k]=i+1;say(T('Hint {i} of {n}',{i:i+1,n:h.length}),h[i]);$('hint').blur()};
-$('reset').onclick=()=>{if(busy()||anim)return;S.b=BOULDERS.map(b=>[...b]);S.x=0;S.y=5;path=[];$('reset').blur();save()};
+$('reset').onclick=()=>{if(busy()||anim)return;if(S.room==='fog'){fogBack();path=[];$('reset').blur();refresh();save();return}S.b=BOULDERS.map(b=>[...b]);S.x=0;S.y=5;path=[];$('reset').blur();save()};
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=T(sound?'Sound on':'Sound off');$('sound').setAttribute('aria-pressed',sound);$('sound').blur()};
 function home(){save();closePanel();playing=false;queue=[];show();$('title').hidden=false;scene();speak()}
 function begin(part,neu){wake();$('fade').style.opacity=0;anim=null;path=[];S=!neu&&load(part)||fresh(part);ending=0;playing=true;queue=[];show();$('title').hidden=$('end').hidden=true;document.activeElement?.blur();refresh();save();
+ if(!S.steps&&part===3)say('Wick','Where our two lights cross, a third island has come out of the fog.','They say there is an observatory at the top. But first I have to get across these bridges.','These riddles are harder. Fetch plenty of paper, and take turns thinking!');
  if(!S.steps&&part===2)say('Wick','Since our lamp came back on, you can see a second island at night. And I’ve just landed on it.','The only way up leads through this ant hill. I should read the sign first.','Tip: have paper and a pencil ready. My journal won’t remember everything.');
  if(!S.steps&&part===1)say('Wick','The lighthouse has gone dark. I should go and see to the lamp.','Maybe that otter by the river knows something.')}
-$('start').onclick=()=>begin(1);$('start2').onclick=$('two').onclick=()=>begin(2);$('replay').onclick=()=>begin(S.part,true);
+$('start').onclick=()=>begin(1);$('start2').onclick=()=>begin(2);$('start3').onclick=()=>begin(3);$('two').onclick=()=>begin(S.part+1);$('replay').onclick=()=>begin(S.part,true);
 $('stay').onclick=()=>{$('end').hidden=true;$('stay').blur()};
 const fit=()=>{const b=$('stage').getBoundingClientRect(),w=Math.max(200,Math.min(b.width-42,(b.height-22)*1.5,1200));$('frame').style.width=w+'px';$('frame').style.height=w/1.5+'px'};
 const ro=new ResizeObserver(fit);ro.observe($('stage'));fit();
@@ -808,9 +1101,9 @@ function speak(){ // put every visible text into the chosen language
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
  document.querySelectorAll('[data-d]').forEach(e=>e.ariaLabel=T(e.dataset.a11y));
  cv.ariaLabel=T('Game world. Use arrow keys to walk and E to interact.');
- for(const p of[1,2])$(p===1?'start':'start2').innerHTML=`${T(p===1?'Part 1: The dark lighthouse':'Part 2: The glass island')}${load(p)?`<small>${T('Continue')}</small>`:''}`;$('sound').textContent=T(sound?'Sound on':'Sound off');
+ for(const p of[1,2,3])$(['','start','start2','start3'][p]).innerHTML=`${T(['','Part 1: The dark lighthouse','Part 2: The glass island','Part 3: The island of stars'][p])}${load(p)?`<small>${T('Continue')}</small>`:''}`;$('sound').textContent=T(sound?'Sound on':'Sound off');
  $('lang').textContent=lang==='de'?'English':'Deutsch';$('lang').lang=lang==='de'?'en':'de';
- score();if(playing)refresh();else{$('place').textContent=T('The dark lighthouse');$('goal').textContent=T('Two adventures full of riddles');$('bag').innerHTML='';$('reset').hidden=true}if(queue.length)show();if(!$('panel').hidden)onPanel();
+ score();if(playing)refresh();else{$('place').textContent=T('The dark lighthouse');$('goal').textContent=T('Three adventures full of riddles');$('bag').innerHTML='';$('reset').hidden=true}if(queue.length)show();if(!$('panel').hidden)onPanel();
 }
 $('lang').onclick=()=>{lang=lang==='de'?'en':'de';try{localStorage.setItem('dark-lighthouse-lang',lang)}catch(e){}speak();$('lang').blur()};
 function scene(){S=fresh();S.room='head';S.x=9;S.y=6;S.d=[-1,0]} // title picture
