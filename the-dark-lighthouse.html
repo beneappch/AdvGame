@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The dark lighthouse</title>
+<meta name="claude:search" content="A 2D top-down adventure game in the browser. You walk a small keeper in a red coat across six illustrated dusk screens: beach, meadow, wood, frozen lake, ruins and headland, solving a puzzle on each to open the next path and relight a lighthouse. Boulder pushing, ice sliding, mirrors and a light beam, a riddle and a number lock. Similar to a tiny Zelda-style puzzle quest.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Andika:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#17454b;--deep:#0f3036;--foam:#f7ecd0;--dim:#a9c9c3;--coat:#ea5138}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--foam);font:16px/1.5 Andika,Verdana,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:"Londrina Solid",Impact,sans-serif;font-weight:900;line-height:1.02;margin:0}
+button{font:700 16px/1 Andika,Verdana,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;background:var(--deep);color:var(--foam);cursor:pointer;touch-action:manipulation}
+button:hover{background:#0a242a}button:focus-visible{outline:3px solid var(--foam);outline-offset:2px}
+button.go{background:var(--coat);color:#fff;font-size:18px;min-height:50px;padding:0 24px}button.go:hover{background:#cf3f28}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 16px}
+header>div:first-child{flex:1 1 230px}header h2{font-size:26px}
+#goal{margin:0;color:var(--dim);font-size:15px;line-height:1.35}
+#bag{display:flex;gap:10px;font-weight:700;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+#stage{flex:1;position:relative;display:grid;place-items:center;padding:0 16px;min-height:0}
+#frame{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 5px var(--deep),0 12px 0 5px #0b262b}
+canvas{display:block;touch-action:none;width:100%;height:100%}
+#fade{position:absolute;inset:0;background:#0b262b;opacity:0;transition:opacity .14s;pointer-events:none}
+</style>
+<header>
+  <div><h2 id="place">The dark lighthouse</h2><p id="goal">A small adventure in six places</p></div>
+  <div id="bag"></div>
+  <nav><button id="reset" hidden>Reset boulders</button><button id="journal">Journal</button><button id="hint">Hint</button><button id="sound" aria-pressed="true">Sound on</button></nav>
+</header>
+<style>
+#talk{position:absolute;left:3%;right:3%;bottom:3%;background:var(--foam);color:#1c2f33;border-radius:12px;padding:12px 16px;text-align:left;font-weight:400;line-height:1.45;min-height:76px;display:block;width:94%}
+#talk:hover{background:#fff6de}#talk b{display:block;color:#b2331d}#talk i{float:right;font-style:normal;font-size:14px;color:#56696b;margin-left:12px}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:5%;overflow:auto}
+#title{align-items:flex-start;background:linear-gradient(90deg,#0f3036f2 25%,#0f303600 72%)}
+#title h1{font-size:clamp(34px,8vw,64px);max-width:6em}#title p{margin:0;max-width:19em;line-height:1.4}
+#panel,#end{align-items:center;text-align:center;background:#0f3036ee}
+#panel h2,#end h2{font-size:clamp(26px,5vw,40px)}#panel p,#end p{margin:0;max-width:34em}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dial{display:grid;justify-items:center;gap:4px}.dial output{font:900 44px/1 "Londrina Solid",Impact,sans-serif}.dial svg{width:34px;height:34px}
+.dial button{font-size:20px}
+#notes{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}#notes li{display:flex;gap:10px;align-items:center}#notes svg{width:26px;height:26px;flex:none}
+@media(max-width:560px){#talk{font-size:15px;padding:8px 12px;line-height:1.35}#title{gap:8px;padding:4%}#title p{font-size:14px}#frame{overflow:visible}canvas,#fade,#title{border-radius:14px}#panel,#end{position:fixed;z-index:2;background:#0f3036}}
+</style>
+<main id="stage"><div id="frame">
+  <canvas id="c" aria-label="Game world. Use arrow keys to walk and E to interact."></canvas>
+  <div id="fade"></div>
+  <button id="talk" hidden aria-live="polite"></button>
+  <div id="panel" class="over" hidden></div>
+  <div id="title" class="over">
+    <h1>The dark lighthouse</h1>
+    <p>The lamp on the headland has gone out. Take Wick across the island and light it again.</p>
+    <div class="row"><button class="go" id="start">Start walking</button><button id="again" hidden>New game</button></div>
+  </div>
+  <div id="end" class="over" hidden><h2>The lamp is lit</h2><p id="score"></p><div class="row"><button class="go" id="stay">Keep exploring</button><button id="replay">New game</button></div></div>
+</div></main>
+<style>
+footer{padding:16px 16px 12px;text-align:center;color:var(--dim);font-size:15px}footer p{margin:0}
+#pad{display:none;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto}
+#pad>div{display:grid;grid-template-columns:repeat(3,52px);gap:4px}#pad button{min-height:50px;padding:0;touch-action:none}
+#pad .act{width:92px;height:92px;border-radius:50%;background:var(--coat);color:#fff}
+#pad svg{width:22px;height:22px;display:block;margin:auto}
+@media(pointer:coarse){#pad{display:flex}#keys{display:none}}
+</style>
+<footer>
+  <p id="keys">Arrow keys or WASD to walk, E or space to interact. You can also click where you want to go.</p>
+  <div id="pad"><div>
+    <span></span><button data-d="0,-1" aria-label="Up"><svg viewBox="0 0 20 20"><path d="M10 3l8 13H2z" fill="currentColor"/></svg></button><span></span>
+    <button data-d="-1,0" aria-label="Left"><svg viewBox="0 0 20 20"><path d="M3 10l13-8v16z" fill="currentColor"/></svg></button>
+    <button data-d="0,1" aria-label="Down"><svg viewBox="0 0 20 20"><path d="M10 17L2 4h16z" fill="currentColor"/></svg></button>
+    <button data-d="1,0" aria-label="Right"><svg viewBox="0 0 20 20"><path d="M17 10L4 2v16z" fill="currentColor"/></svg></button>
+  </div><button class="act" id="act">Interact</button></div>
+</footer>
+<script>
+{
+/* ---------- World data. Each room is 15 x 10 tiles. ----------
+ . floor  s wet sand  w ~ water  T tree  ^ cliff  H stone wall  = bridge  G gate
+ V thorns  i ice  # rock or ruin wall  P pillar  D ruin door  L ladder  K tower  O tower door */
+const TS=48,W=15,H=10,KEY='dark-lighthouse-1';
+const ROOMS={
+ beach:{name:'Driftwood beach',at:[0,1],ground:['#e9b98a','#d99a77'],leaf:['#2f6f63','#1f5350','#5b9a78'],night:.16,map:[
+ '^^^^^^^L^^~~^^^','^^^^^^^L^^~~^^^','T.....T...~~..T','T.T.......~~..T','..........~~..T','s.........==...','s.........~~..T','ss......T.~~.TT','wwsss..sssswwww','wwwwwwwwwwwwwww']},
+ meadow:{name:'Boulder meadow',at:[1,1],ground:['#8fae5d','#71934f'],leaf:['#3d7a4a','#2a5b3f','#74a956'],night:.24,map:[
+ 'TTTTTTTTTTTTTTT','T....TT.....H.T','T...........H.T','T....H..TT..H.T','TT...H......H.T','.....H......G..','T....HH..H..H.T','T........H..H.T','T......HHH..H.T','TTTTTTTTTTTTTTT']},
+ wood:{name:'Whispering wood',at:[2,1],ground:['#4d7d64','#38644f'],leaf:['#1f5a54','#134143','#3f8a6f'],night:.36,map:[
+ 'TTTTTTT.TTTTTTT','TTT...TVT...TTT','T.............T','T...T.....T...T','T.............T','......T.T.....T','T.............T','T..T..~~~..T..T','T.....~~~.....T','TTTTTTTTTTTTTTT']},
+ ice:{name:'Frozen lake',at:[2,0],ground:['#e4eef0','#c6dbe4'],leaf:['#5d8791','#446a78','#e9f4f4'],night:.26,map:[
+ '###############','#iiiiiiii#iiii#','###i#iiii.iiii#','#iiiii#iiiiiii#','..iiiiiiii#iii#','#iiiiii#ii#iii#','#ii#iiiiiiiiii#','##ii#iiiiiiiii#','#iiiiii.#iiii##','#######.#######']},
+ ruins:{name:'Hall of mirrors',at:[1,0],ground:['#b39aa5','#957d90'],leaf:['#6c5673','#4c3b58','#a48fa5'],night:.4,map:[
+ '###############','#.............#','#.............#','#.............#','D..........P...','#....P........#','#P...........P#','#.............#','#.P...........#','###############']},
+ head:{name:'Lighthouse headland',at:[0,0],ground:['#7f9c67','#64825b'],leaf:['#34685a','#224c49','#6c9d6e'],night:.5,map:[
+ 'wwwwwKKKwwwwwww','ww...KKK....www','w....KKK......w','w....KOK......T','w..............','w.............T','ww...........TT','ww..........TTT','www.........^^^','^^^^^^^L^^^^^^^']}
+};
+const BOULDERS=[[3,2],[9,4],[7,7]],PLATES=[[10,1],[2,7],[11,8]];
+const ORDER=['fish','hare','fox','owl'],TONE={fish:392,hare:494,fox:587,owl:784};
+const CODE=[6,8,4],SUIT=['sun','moon','star'];
+const CLUE=['As many as the arms of a snowflake.','As many as the legs of a spider.','As many as the strings of a violin.'];
+const ENTS=[
+ {r:'beach',x:8,y:4,k:'otter'},{r:'beach',x:4,y:4,k:'sign',t:['The headland path is closed. Go east, then north, then west again.','Mind the bridge. There isn’t one.']},
+ {r:'beach',x:13,y:3,k:'tablet',n:0},{r:'beach',x:1,y:6,k:'boat'},
+ {r:'meadow',x:1,y:6,k:'sign',t:['Three stones, three hollows, one gate.','Push gently. There is nothing here to pull with.']},
+ {r:'wood',x:7,y:4,k:'sign',t:['The fish was awake before there was any land to stand on.','The fox has never been first to anything. It only follows the hare.','The owl slept through it all and woke last.','Ring the stones as the forest woke, and the thorns will let you by.']},
+ {r:'wood',x:3,y:4,k:'bell',b:'hare'},{r:'wood',x:11,y:4,k:'bell',b:'owl'},{r:'wood',x:5,y:8,k:'bell',b:'fish'},{r:'wood',x:9,y:6,k:'bell',b:'fox'},{r:'wood',x:13,y:8,k:'tablet',n:1},
+ {r:'ice',x:8,y:8,k:'sign',t:['No grip on the ice. Once you go, you go until something stops you.','Something is shining out there on a patch of snow.']},
+ {r:'ruins',x:12,y:8,k:'source'},{r:'ruins',x:8,y:5,k:'pedestal'},{r:'ruins',x:6,y:7,k:'eye'},{r:'ruins',x:12,y:6,k:'tablet',n:2},
+ {r:'ruins',x:13,y:3,k:'sign',t:['The light only has to reach the sleeping eye.','Turn the mirrors. Fill the empty stand.']},
+ ...[['a',8,8],['b',8,2],['c',3,2],['d',3,7],['e',11,2]].map(([m,x,y])=>({r:'ruins',x,y,k:'mirror',m})),
+ {r:'head',x:10,y:4,k:'sign',t:['The door has three dials: sun, moon and star.','The old keeper hid the numbers on carved stones along the way.']}
+];
+const ITEMS=[{id:'p1',r:'beach',x:1,y:2,k:'plank'},{id:'p2',r:'beach',x:2,y:8,k:'plank'},{id:'lens',r:'ice',x:9,y:2,k:'lens'}];
+const HINTS={
+ beach:s=>s.f.bridge?['The path east is open.']:['You need three planks for the bridge. Look near the trees and along the waterline.','One plank is in the top left corner, one is on the wet sand at the bottom left, and the otter by the river has the third.'],
+ meadow:s=>s.f.gate?['The gate is open. Carry on east.']:['Each boulder has a hollow it can reach in one turn or none. Push, never pull.','Send the top left boulder right along its row, then up. Send the bottom one straight left.','The middle boulder goes two steps right, then straight down.'],
+ wood:s=>s.f.thorns?['The thorns are gone. Go north from the middle of the wood.']:['The sign in the middle tells you who woke first and who woke last.','The hare must come before the fox, and the fish before both.','Fish, hare, fox, owl.'],
+ ice:s=>s.f.lens?['Look for the snow at the far left. Work backwards from it: which row slides into it?','From the snow patch: '+ICE2]:['There is a patch of snow in the upper middle, with something on it. You only stop at rocks and on snow.','From the south entrance: '+ICE1],
+ ruins:s=>s.f.door?['The door on the west side is open.']:s.f.placed?['Follow the beam from the lamp and turn each mirror it hits.','The beam should run up, left, down, then right into the eye. The mirror at the top right is a decoy.']:s.f.lens?['The empty stand in the middle is waiting for your lens.']:['The empty stand needs a lens. It is out on the frozen lake to the east.'],
+ head:s=>s.f.lit?['You did it. Walk anywhere you like.']:['The three dials match three carved stones: on the beach beyond the bridge, in the wood, and in the ruins. Read stones land in your journal.','The rolled up ladder on the south edge is a short cut back to the beach.','A snowflake has six arms, a spider eight legs, a violin four strings.']
+};
+const DN={'0,-1':'up','0,1':'down','-1,0':'left','1,0':'right'};
+const $=i=>document.getElementById(i),room=()=>ROOMS[S.room];
+const fresh=()=>({room:'beach',x:5,y:5,d:[1,0],f:{},got:[],b:BOULDERS.map(b=>[...b]),m:{a:1,b:1,c:-1,d:1,e:1},seq:[],notes:[],dial:[0,0,0],steps:0,ms:0,hint:{}});
+let S=fresh(),playing=false,anim=null,queue=[],path=[],held=[],ending=0;
+const tile=(r,x,y)=>(ROOMS[r].map[y]||'')[x];
+const ent=(r,x,y)=>ENTS.find(e=>e.r===r&&e.x===x&&e.y===y);
+const rock=(x,y)=>S.room==='meadow'?S.b.findIndex(b=>b[0]===x&&b[1]===y):-1;
+function solid(r,x,y){
+ const t=tile(r,x,y);if(t===undefined||ent(r,x,y))return true;
+ if(t==='=')return !S.f.bridge;if(t==='G')return !S.f.gate;if(t==='V')return !S.f.thorns;if(t==='D')return !S.f.door;if(t==='L')return !S.f.ladder;
+ return 'wT~^H#PKO'.includes(t);
+}
+function next(r,x,y){ // room and tile you reach when stepping to x,y
+ if(x>=0&&y>=0&&x<W&&y<H)return{r,x,y};
+ const[a,b]=ROOMS[r].at,A=a+(x<0?-1:x>=W?1:0),B=b+(y<0?-1:y>=H?1:0);
+ const n=Object.keys(ROOMS).find(k=>ROOMS[k].at[0]===A&&ROOMS[k].at[1]===B);
+ return n?{r:n,x:(x+W)%W,y:(y+H)%H,out:true}:null;
+}
+// Shortest slide routes, used by the hint for the lake
+function slides(from,to){
+ const q=[[from,[]]],seen={[from]:1};
+ while(q.length){const[p,way]=q.shift();if(p+''===to+'')return way.join(', ')+'.';
+  for(const k in DN){const[a,b]=k.split(',').map(Number);let[x,y]=p;
+   while(!solid('ice',x+a,y+b)){x+=a;y+=b;if(tile('ice',x,y)!=='i')break}
+   if(!seen[[x,y]]){seen[[x,y]]=1;q.push([[x,y],[...way,DN[k]]])}}}
+ return '';
+}
+const ICE1=slides([7,8],[9,2]),ICE2=slides([9,2],[1,4]);
+
+/* ---------- Sound ---------- */
+let ac=null,sound=true;
+function beep(f,len=.12,type='sine',v=.12,wait=0){
+ if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.35,'triangle',.12,i*.09));
+const wake=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}};
+
+/* ---------- Text, journal, saving ---------- */
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const busy=()=>!playing||queue.length||!$('panel').hidden||!$('end').hidden;
+function say(who,...lines){path=[];queue.push(...lines.map(l=>[who,l]));show()}
+function show(){
+ const q=queue[0];$('talk').hidden=!q;if(!q)return;
+ $('talk').innerHTML=`<i>${queue.length>1?'Next':'Close'}</i><b>${q[0]}</b>${q[1]}`;beep(q[0]==='Otter'?300:220,.06,'square',.03);
+}
+function advance(){queue.shift();show()}
+const ICON={sun:'<circle cx="16" cy="16" r="7"/><path d="M16 1v6M16 25v6M1 16h6M25 16h6M5 5l5 5M22 22l5 5M27 5l-5 5M10 22l-5 5" stroke="currentColor" stroke-width="3"/>',moon:'<path d="M21 3a13 13 0 1 0 8 19A12 12 0 0 1 21 3z"/>',star:'<path d="M16 2l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z"/>'};
+const icon=i=>`<svg viewBox="0 0 32 32" fill="currentColor" aria-label="${SUIT[i]}">${ICON[SUIT[i]]}</svg>`;
+const notes=()=>S.notes.length?`<ul id="notes">${[0,1,2].filter(i=>S.notes.includes(i)).map(i=>`<li>${icon(i)}<span>${CLUE[i]}</span></li>`).join('')}</ul>`:'<p>Nothing written down yet. Carved stones are worth reading.</p>';
+function openPanel(html){path=[];$('panel').innerHTML=html;$('panel').hidden=false;$('panel').querySelector('button').focus()}
+function closePanel(){$('panel').hidden=true;document.activeElement.blur()}
+function journal(){openPanel(`<h2>Journal</h2>${notes()}<button data-a="close">Close</button>`)}
+function dials(msg='Three dials, and a handle that will not budge.'){
+ openPanel(`<p>${msg}</p><div class="row">${[0,1,2].map(i=>`<div class="dial">${icon(i)}<button data-a="${i},1" aria-label="${SUIT[i]} up">+</button><output id="d${i}">${S.dial[i]}</output><button data-a="${i},-1" aria-label="${SUIT[i]} down">−</button></div>`).join('')}</div>${notes()}<div class="row"><button class="go" data-a="try">Turn the handle</button><button data-a="close">Step back</button></div>`);
+}
+$('panel').onclick=e=>{
+ const a=e.target.closest('button')?.dataset.a;if(!a)return;
+ if(a==='close')return closePanel();
+ if(a==='try'){
+  if(S.dial.join()===CODE.join()){closePanel();S.f.lit=true;save();chime();ending=performance.now();refresh();setTimeout(finish,5200)}
+  else{beep(110,.25,'square',.06);dials(S.notes.length<3?'It stays shut. There must be more carved stones to find.':'It stays shut. Count again.')}
+  return}
+ const[i,v]=a.split(',').map(Number);S.dial[i]=(S.dial[i]+v+10)%10;$('d'+i).textContent=S.dial[i];beep(500+S.dial[i]*30,.05,'square',.04);save();
+};
+function finish(){
+ const m=Math.floor(S.ms/60000),s=Math.floor(S.ms/1000)%60;
+ $('score').innerHTML=`Far out at sea, three boats turn for home. Wick took ${S.steps} steps and ${m?m+'&nbsp;min ':''}${s}&nbsp;s to get here.`;$('end').hidden=false;$('stay').focus();
+}
+function goal(){
+ const f=S.f,r=S.room;
+ if(f.lit)return 'The lamp is lit. Wander as you please.';
+ if(r==='beach')return f.bridge?'Head east over the bridge':`Mend the bridge: ${planks()} of 3 planks`;
+ if(r==='meadow')return f.gate?'The gate is open to the east':'Push a boulder into every hollow';
+ if(r==='wood')return f.thorns?'The way north is clear':'Get past the thorns to the north';
+ if(r==='ice')return f.lens?'Cross the ice to the west':'Reach the thing shining on the ice';
+ if(r==='ruins')return f.door?'The west door is open':f.placed?'Guide the light into the sleeping eye':'Something is missing from the empty stand';
+ return 'Open the lighthouse door';
+}
+const planks=()=>['p1','p2','p3'].filter(p=>S.got.includes(p)).length;
+function refresh(){
+ $('place').textContent=room().name;$('goal').textContent=goal();
+ $('bag').innerHTML=(planks()&&!S.f.bridge?`<span>Planks ${planks()}</span>`:'')+(S.f.lens&&!S.f.placed?'<span>Glass lens</span>':'');
+ $('reset').hidden=S.room!=='meadow'||!!S.f.gate;
+}
+
+/* ---------- Rules ---------- */
+function arrive(){
+ for(const i of ITEMS)if(i.r===S.room&&i.x===S.x&&i.y===S.y&&!S.got.includes(i.id)){
+  S.got.push(i.id);beep(660,.1,'triangle');beep(880,.18,'triangle',.12,.08);
+  if(i.k==='lens'){S.f.lens=true;say('Wick','A lens, as big as my head. The ice has kept it perfectly clear.')}
+  else if(planks()===3)say('Wick','That makes three planks. Enough for the bridge.');
+ }
+ if(S.room==='meadow'&&!S.f.gate&&PLATES.every(p=>rock(...p)>=0)){S.f.gate=true;chime();say('Wick','The gate is grinding open!')}
+ refresh();save();
+}
+function step(d){
+ if(busy()||anim)return false;S.d=d;
+ const n=next(S.room,S.x+d[0],S.y+d[1]);if(!n)return false;
+ let b=-1;
+ if(!n.out&&(b=rock(n.x,n.y))>=0){
+  const x=n.x+d[0],y=n.y+d[1];
+  if(S.f.gate||x<1||solid(S.room,x,y)||rock(x,y)>=0){return false}
+  S.b[b]=[x,y];beep(90,.16,'sawtooth',.05);
+ }else if(solid(n.r,n.x,n.y))return false;
+ S.steps++;
+ if(n.out){
+  anim={wait:true};$('fade').style.opacity=1;
+  setTimeout(()=>{S.room=n.r;S.x=n.x;S.y=n.y;if(n.r==='meadow'&&!S.f.gate)S.b=BOULDERS.map(q=>[...q]);path=[];anim=null;$('fade').style.opacity=0;arrive()},150);
+  return true}
+ const ice=tile(n.r,n.x,n.y)==='i';
+ anim={fx:S.x,fy:S.y,t:0,len:ice?75:b>=0?210:135,b,d};S.x=n.x;S.y=n.y;
+ if(!ice&&S.steps%2)beep(140,.03,'triangle',.05);
+ return true;
+}
+function landed(){
+ const a=anim;anim=null;arrive();
+ if(tile(S.room,S.x,S.y)==='i'&&step(a.d))return;
+}
+function canUse(x,y){const e=ent(S.room,x,y),t=tile(S.room,x,y);return e&&e.k!=='boat'||t==='='&&!S.f.bridge||t==='O'||t==='L'&&!S.f.ladder||t==='D'&&!S.f.door||t==='G'&&!S.f.gate||t==='V'&&!S.f.thorns}
+function facing(){
+ const a=[S.d,[0,-1],[1,0],[-1,0],[0,1]].map(d=>[S.x+d[0],S.y+d[1],d]).find(q=>canUse(q[0],q[1]));return a||null;
+}
+function beam(){ // trace the light through the ruins
+ let x=12,y=8,d=[-1,0];const pts=[[x,y]];
+ for(let i=0;i<80;i++){
+  x+=d[0];y+=d[1];const e=ent('ruins',x,y);
+  if(e){if(e.k==='mirror'){pts.push([x,y]);d=S.m[e.m]<0?[d[1],d[0]]:[-d[1],-d[0]];continue}
+   if(e.k==='pedestal'&&S.f.placed)continue;pts.push([x,y]);return{pts,hit:e.k==='eye'}}
+  if('#PD'.includes(tile('ruins',x,y)||'#')){pts.push([x-d[0]*.4,y-d[1]*.4]);return{pts}}
+ }
+ return{pts};
+}
+function use(){
+ if(queue.length)return advance();if(busy()||anim)return;
+ const q=facing();if(!q)return;S.d=q[2];const e=ent(S.room,q[0],q[1]),t=tile(S.room,q[0],q[1]);
+ if(!e){
+  if(t==='='){if(planks()===3){S.f.bridge=true;chime();say('Wick','Three planks, one bridge. It only wobbles a little.')}else say('Wick',`The bridge is gone. ${planks()?`I have ${planks()} of the three planks I need.`:'Three planks would do it.'}`)}
+  if(t==='O'){if(S.f.lit)say('Wick','Warm light is spilling down the stairs.');else dials()}
+  if(t==='L'){if(S.room==='head'){S.f.ladder=true;chime();say('Wick','Down goes the ladder. Now I can get back to the beach.')}else say('Wick','There is a rope ladder, but it’s rolled up at the top.')}
+  if(t==='D')say('Wick','A heavy door with no handle. A thin line runs from it to the stone eye.');
+  if(t==='G')say('Wick','Shut tight. Three chains run from it to three hollows in the ground.');
+  if(t==='V')say('Wick','Thorns as long as my fingers. They seem to be listening.');
+ }else if(e.k==='sign')say('Sign',...e.t);
+ else if(e.k==='otter'){
+  if(S.f.bridge)say('Otter',S.f.lit?'I can see my supper from here. Good work.':'A bridge! I will swim under it to celebrate.');
+  else if(!S.got.includes('p3')){S.got.push('p3');say('Otter','Bridge washed out in the storm. Lamp went dark the same night.','You’ll want three planks. One blew up into the trees, one is down on the wet sand.','And one I’ve been sitting on. Here, take it.')}
+  else say('Otter',planks()===3?'That’s all three. Lay them where the path meets the water.':'Look up by the trees and down on the wet sand.')}
+ else if(e.k==='tablet'){if(!S.notes.includes(e.n)){S.notes.push(e.n);beep(700,.2,'triangle')}say('Carved '+SUIT[e.n],CLUE[e.n],'Wick copies it into the journal.')}
+ else if(e.k==='bell'){
+  e.ring=performance.now();beep(TONE[e.b],.9,'triangle',.18);
+  if(!S.f.thorns){
+   if(e.b===ORDER[S.seq.length]){S.seq.push(e.b);if(S.seq.length===4){S.f.thorns=true;setTimeout(chime,450);say('Wick','The thorns are curling away!')}}
+   else{const had=S.seq.length;S.seq=e.b==='fish'?['fish']:[];if(had||!S.seq.length)beep(98,.5,'sawtooth',.05,.3);if(!S.seq.length)say('Wick',`The ${e.b} stone hums, then ${had?'every stone goes':'goes'} quiet. Not in that order.`)}
+  }}
+ else if(e.k==='mirror'){if(!S.f.door){S.m[e.m]*=-1;beep(420,.08,'square',.05);if(beam().hit){S.f.door=true;chime();say('Wick','The eye is opening, and so is the door!')}}else say('Wick','Better leave it. The light is just right.')}
+ else if(e.k==='pedestal'){if(S.f.placed)say('Wick','The lens fits as if it had always been here.');else if(S.f.lens){S.f.placed=true;chime();say('Wick','The lens clicks into place.')}else say('Wick','An empty stand with a round groove. Light can’t get past it like this.')}
+ else if(e.k==='source')say('Wick','An old lamp that still burns. Its beam runs straight west.');
+ else if(e.k==='eye')say('Wick',S.f.door?'Wide awake now.':'A stone eye, fast asleep.');
+ refresh();save();
+}
+function route(tx,ty,near){
+ const q=[[S.x,S.y]],from={[q[0]]:null};
+ while(q.length){const c=q.shift();
+  if(near?Math.abs(c[0]-tx)+Math.abs(c[1]-ty)===1:c[0]===tx&&c[1]===ty){const p=[];let k=c;while(from[k]){p.unshift(from[k][1]);k=from[k][0]}return p}
+  for(const d of[[0,-1],[0,1],[-1,0],[1,0]]){const n=[c[0]+d[0],c[1]+d[1]];if(n+''in from||solid(S.room,...n)||rock(...n)>=0)continue;from[n]=[c,d];q.push(n)}}
+ return null;
+}
+function tap(x,y){
+ if(queue.length)return advance();if(busy())return;
+ const dx=x-S.x,dy=y-S.y;
+ if(S.room==='ice'){path=Math.abs(dx)>Math.abs(dy)?[[Math.sign(dx),0]]:dy?[[0,Math.sign(dy)]]:[];if(ent('ice',x,y)&&Math.abs(dx)+Math.abs(dy)===1){path=[];use()}return}
+ if(tile(S.room,x,y)==='K'){x=6;y=3}
+ if(rock(x,y)>=0&&Math.abs(dx)+Math.abs(dy)===1){path=[[dx,dy]];return}
+ const p=route(x,y);
+ if(p){path=p;const o=x===0?[-1,0]:x===W-1?[1,0]:y===0?[0,-1]:y===H-1?[0,1]:null;const n=o&&next(S.room,x+o[0],y+o[1]);if(n&&!solid(n.r,n.x,n.y))path.push(o)}
+ else{const m=route(x,y,true);if(m){path=m;if(canUse(x,y))path.push({use:[x,y]})}}
+}
+
+/* ---------- Drawing ---------- */
+const cv=$('c'),g=cv.getContext('2d'),Q=2;cv.width=W*TS*Q;cv.height=H*TS*Q;
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const oval=(c,x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill()};
+const poly=(c,f,...p)=>{c.fillStyle=f;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
+const box=(c,x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+const line=(c,f,w,...p)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()};
+const cache={};
+function spr(key,w,h,fn){if(cache[key])return cache[key];const c=document.createElement('canvas');c.width=w*Q;c.height=h*Q;const x=c.getContext('2d');x.scale(Q,Q);fn(x);return cache[key]=Object.assign(c,{w,h})}
+const put=(s,x,y)=>g.drawImage(s,x,y,s.w,s.h); // logical size
+const SH='#1b2a4440';
+// Sprites stand on the bottom centre of a 48 px tile
+function tree(r,v){const[a,b,l]=ROOMS[r].leaf;return spr('tree'+r+v,72,92,c=>{
+ oval(c,40,82,26,8,SH);box(c,31,62,10,20,3,'#6b4634');box(c,37,62,4,20,2,'#4c3029');
+ if(r==='wood'||v===2){for(const[y,w]of[[70,29],[52,24],[35,17]]){poly(c,b,36,y-34,36+w,y,36-w,y);poly(c,a,36,y-34,36+w*.35,y-3,36-w,y);line(c,l,2,36,y-32,36-w*.6,y-11)}}
+ else{oval(c,40,40,28,27,b);oval(c,34,36,25,24,a);oval(c,22,46,14,13,a);oval(c,28,26,11,8,l);oval(c,17,40,5,4,l)}})}
+const stone=(c,x,y,w,h,a,b,l)=>{c.fillStyle=b;c.beginPath();c.moveTo(x,y+h);c.quadraticCurveTo(x-2,y+h*.3,x+w*.3,y+2);c.quadraticCurveTo(x+w*.7,y-4,x+w*.95,y+h*.4);c.quadraticCurveTo(x+w+3,y+h*.8,x+w-2,y+h);c.closePath();c.fill();c.save();c.clip();oval(c,x+w*.32,y+h*.42,w*.46,h*.55,a);oval(c,x+w*.3,y+h*.2,w*.2,h*.12,l);c.restore()};
+function rockS(r,v){const p=r==='ice'?['#8fb3c2','#5f8799','#f4fbfb']:['#8f8a92','#625d6d','#b9b3b6'];return spr('rock'+r+v,56,60,c=>{oval(c,30,53,25,6,SH);stone(c,5+v,14-v*3,46-v*2,40+v*3,...p);if(r==='ice'){c.fillStyle='#f7fcfc';c.beginPath();c.moveTo(8,30);c.quadraticCurveTo(14,8-v*2,30,10-v*3);c.quadraticCurveTo(46,12,48,30);c.quadraticCurveTo(40,23,33,30);c.quadraticCurveTo(25,24,20,31);c.quadraticCurveTo(14,26,8,30);c.fill()}})}
+const boulder=()=>spr('boulder',52,54,c=>{oval(c,28,47,23,6,SH);stone(c,4,5,44,43,'#a39a94','#6e6670','#d2c8b8');line(c,'#5b5562',2,30,16,26,25,32,32)});
+const sign=()=>spr('sign',48,56,c=>{oval(c,26,51,14,4,SH);box(c,21,24,6,28,2,'#5b3a2e');box(c,5,8,38,22,4,'#7a4e36');box(c,5,7,38,19,4,'#b57a4c');line(c,'#7a4e36',2,11,13,35,13);line(c,'#7a4e36',2,11,19,29,19)});
+function glyph(c,k,x,y,s,f){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=c.strokeStyle=f;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();
+ if(k==='sun'){c.arc(0,0,4,0,7);c.fill();for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*6.5,Math.sin(a)*6.5);c.lineTo(Math.cos(a)*9,Math.sin(a)*9);c.stroke()}}
+ if(k==='moon'){c.arc(0,0,8,.6,5.1);c.quadraticCurveTo(-4,2,6.6,4.5);c.fill()}
+ if(k==='star'){for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?3.8:9;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill()}
+ if(k==='fish'){c.ellipse(-1,0,7,4.2,0,0,7);c.fill();c.beginPath();c.moveTo(4,0);c.lineTo(10,-5);c.lineTo(10,5);c.fill()}
+ if(k==='hare'){c.ellipse(0,4,5.5,5,0,0,7);c.fill();c.beginPath();c.ellipse(-3,-5,1.8,6,-.15,0,7);c.fill();c.beginPath();c.ellipse(3,-5,1.8,6,.15,0,7);c.fill()}
+ if(k==='fox'){c.moveTo(-9,-8);c.lineTo(-4,-4);c.lineTo(4,-4);c.lineTo(9,-8);c.lineTo(8,2);c.lineTo(0,9);c.lineTo(-8,2);c.fill()}
+ if(k==='owl'){c.ellipse(0,1,8,9,0,0,7);c.fill();c.beginPath();c.moveTo(-8,-9);c.lineTo(-1,-6);c.lineTo(-8,-2);c.moveTo(8,-9);c.lineTo(1,-6);c.lineTo(8,-2);c.fill();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(-3.4,-1,2.4,0,7);c.arc(3.4,-1,2.4,0,7);c.fill()}
+ c.restore()}
+// Glyphs with cut-outs need their own layer
+const mark=(k,f)=>spr('g'+k+f,28,28,c=>glyph(c,k,14,14,1.15,f));
+const slab=(k,lit)=>spr('slab'+k+lit,48,64,c=>{oval(c,28,58,20,5,SH);c.fillStyle='#575266';c.beginPath();c.moveTo(7,58);c.lineTo(7,22);c.quadraticCurveTo(8,5,25,5);c.quadraticCurveTo(43,5,43,22);c.lineTo(43,58);c.fill();c.fillStyle='#8a8494';c.beginPath();c.moveTo(7,58);c.lineTo(7,22);c.quadraticCurveTo(8,5,23,5);c.quadraticCurveTo(38,6,38,22);c.lineTo(38,58);c.fill();line(c,'#b8b2bb',2,10,24,13,14,20,9);c.drawImage(mark(k,lit?'#ffe9a3':'#3f3a50'),8.5,17,28,28)});
+const wall=r=>spr('wall'+r,48,64,c=>{const p=r==='ruins'?['#7d6883','#5a4965','#a792a9']:['#9a917f','#6d6660','#c4b99f'];box(c,0,8,48,56,2,p[1]);box(c,0,4,48,24,3,p[0]);box(c,1,4,46,4,2,p[2]);for(const[x,y,w]of[[2,31,22],[27,31,19],[2,42,13],[18,42,20],[41,42,6],[2,53,24],[29,53,17]])box(c,x,y,w,9,2,p[0])});
+const pillar=()=>spr('pillar',48,84,c=>{oval(c,28,77,20,6,SH);box(c,6,66,36,13,3,'#6a5676');box(c,11,14,26,54,3,'#b3a0b2');box(c,26,14,11,54,3,'#8b7690');line(c,'#cdbccb',2,15,18,15,64);line(c,'#9d889f',2,21,18,21,64);poly(c,'#c6b5c5',8,16,12,6,22,10,31,4,40,9,40,18,8,18)});
+const plank=()=>spr('plank',48,48,c=>{c.translate(24,28);c.rotate(-.35);box(c,-19,-2,38,13,2,SH);box(c,-20,-6,38,13,2,'#8c5737');box(c,-20,-6,38,9,2,'#c98a57');line(c,'#8c5737',1.5,-14,-2,8,-2)});
+const lens=()=>spr('lens',32,32,c=>{oval(c,16,16,14,14,'#a8641f');oval(c,16,16,11,11,'#7fd0d6');oval(c,12,11,4,3,'#f4ffff');oval(c,19,20,5,4,'#b9eeee')});
+const boat=()=>spr('boat',92,60,c=>{oval(c,48,50,42,8,SH);c.fillStyle='#2c6d78';c.beginPath();c.moveTo(4,24);c.quadraticCurveTo(16,54,46,53);c.quadraticCurveTo(78,53,88,20);c.closePath();c.fill();c.fillStyle='#7a4e36';c.beginPath();c.moveTo(4,24);c.quadraticCurveTo(46,40,88,20);c.quadraticCurveTo(46,18,4,24);c.fill();line(c,'#f7ecd0',4,8,31,30,41,60,41,84,28);line(c,'#c98a57',5,30,24,32,34);line(c,'#c98a57',5,58,22,60,33)});
+const otter=()=>spr('otter',48,60,c=>{oval(c,26,54,17,5,SH);c.strokeStyle='#5d3d33';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(34,49);c.quadraticCurveTo(46,50,43,38);c.stroke();oval(c,24,39,13,16,'#7c5342');oval(c,22,42,8,12,'#d9b592');oval(c,14,11,4,4,'#5d3d33');oval(c,34,11,4,4,'#5d3d33');oval(c,24,19,13,12,'#7c5342');oval(c,24,24,8,6,'#e6c9a6');oval(c,19,17,1.8,2.2,'#1e1a22');oval(c,29,17,1.8,2.2,'#1e1a22');oval(c,24,21.5,2.6,1.9,'#1e1a22');oval(c,15,39,3.5,6,'#5d3d33');oval(c,33,39,3.5,6,'#5d3d33')});
+const tower=lit=>spr('tower'+lit,160,214,c=>{
+ oval(c,90,203,62,11,SH);
+ c.save();c.beginPath();c.moveTo(48,62);c.lineTo(112,62);c.lineTo(126,204);c.lineTo(34,204);c.closePath();c.clip();
+ c.fillStyle='#f2e6d0';c.fillRect(0,0,160,214);c.fillStyle='#d8472f';c.fillRect(0,86,160,30);c.fillRect(0,148,160,30);
+ poly(c,'#2b244a38',88,60,130,60,140,214,96,214);c.restore();
+ box(c,38,56,84,10,3,'#2d3c4c');for(let x=42;x<=118;x+=12)line(c,'#2d3c4c',2.5,x,56,x,44);line(c,'#2d3c4c',3,40,44,120,44);
+ box(c,56,22,48,34,3,lit?'#fff0a8':'#40606a');line(c,'#2d3c4c',3,72,22,72,56);line(c,'#2d3c4c',3,88,22,88,56);line(c,lit?'#fff':'#86a7aa',2,60,28,60,40);
+ c.fillStyle='#b8351f';c.beginPath();c.moveTo(48,24);c.quadraticCurveTo(56,4,80,3);c.quadraticCurveTo(104,4,112,24);c.fill();oval(c,80,3,4,3,'#2d3c4c');
+ box(c,74,122,12,17,6,lit?'#ffe28a':'#2d3c4c');
+ box(c,62,160,36,46,[18,18,0,0],'#6d6660');box(c,66,164,28,42,[14,14,0,0],lit?'#ffd879':'#4d3042');if(!lit){for(const x of[72,80,88])oval(c,x,186,2.6,2.6,'#e9c26a')}});
+// Wick, the little keeper
+function wick(x,y,d,walk){
+ const s=Math.sin(walk*Math.PI),k=d[0]||0,back=d[1]<0,c=g;c.save();c.translate(x+24,y+46);
+ oval(c,2,0,14,4.5,SH);c.translate(0,-s*2.5);
+ box(c,-8,-9+s*1.5,6,9,2,'#27323f');box(c,2,-9-s*1.5+1.5,6,9,2,'#27323f');
+ c.fillStyle='#ea5138';c.beginPath();c.moveTo(-8,-30);c.quadraticCurveTo(-13,-14,-14,-6);c.quadraticCurveTo(0,-2,14,-6);c.quadraticCurveTo(13,-14,8,-30);c.fill();
+ c.fillStyle='#b8351f';c.beginPath();c.moveTo(3,-30);c.quadraticCurveTo(6,-14,5,-4.3);c.quadraticCurveTo(10,-5,14,-6);c.quadraticCurveTo(13,-14,8,-30);c.fill();
+ oval(c,0,-35,13,13,'#ea5138');poly(c,'#ea5138',-6-k*4,-45,6-k*4,-45,1-k*9,-54);
+ if(back){oval(c,3,-33,8,9,'#d2442d')}
+ else{oval(c,k*3.5,-33,9.5,9,'#8f2a1b');oval(c,k*4,-32.5,8.2,7.8,'#f4cba3');oval(c,k*6-3,-32,1.5,2.1,'#27202b');oval(c,k*6+3.4,-32,1.5,2.1,'#27202b');oval(c,k*4-5,-29,1.8,1.2,'#e79a80');oval(c,k*4+5.5,-29,1.8,1.2,'#e79a80');
+  line(c,'#f7ecd0',2.5,-3,-20,3,-20)}
+ const lx=k<0?-15:15;line(c,'#b8351f',5,lx*.55,-22,lx,-17);line(c,'#27323f',1.5,lx,-17,lx,-13);box(c,lx-4.5,-13,9,11,2,'#27323f');box(c,lx-3,-11.5,6,7.5,1.5,'#ffe38c');
+ c.restore();
+}
+function ground(r){return spr('ground'+r,W*TS,H*TS,c=>{
+ const R=ROOMS[r],q=rnd(r.length*977+R.at[0]*31+7),gr=c.createLinearGradient(0,0,W*TS,H*TS);gr.addColorStop(0,R.ground[0]);gr.addColorStop(1,R.ground[1]);c.fillStyle=gr;c.fillRect(0,0,W*TS,H*TS);
+ const is=(x,y,s)=>s.includes(tile(r,x,y)||' ');
+ const flat=(s,f,pad)=>{c.fillStyle=f;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(is(x,y,s)){const X=x*TS,Y=y*TS;c.beginPath();c.roundRect(X-pad,Y-pad,TS+pad*2,TS+pad*2,16);c.fill();
+  for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]])if(is(x+a,y+b,s)||x+a<0||y+b<0||x+a>=W||y+b>=H)c.fillRect(X+(a>0?TS/2:a<0?-pad:-pad),Y+(b>0?TS/2:-pad),a?TS/2+pad:TS+pad*2,b?TS/2+pad:TS+pad*2)}};
+ // tone patches
+ for(let i=0;i<26;i++){c.globalAlpha=.13;oval(c,q()*720,q()*480,30+q()*60,12+q()*22,i%2?'#fff3cf':'#2a3a50')}c.globalAlpha=1;
+ if(r==='ruins')for(let y=0;y<H;y++)for(let x=0;x<W;x++){c.globalAlpha=.25+q()*.3;box(c,x*TS+2,y*TS+2,44,44,4,q()<.5?'#c3adb6':'#8b7488');c.globalAlpha=1;if(q()<.12)line(c,'#7a6580',1.5,x*TS+8,y*TS+10,x*TS+20,y*TS+22,x*TS+17,y*TS+36)}
+ flat('s','#d79f78',0);
+ if(r==='ice'){flat('i','#f6fbfb',5);flat('i','#8fc7d6',0);c.globalAlpha=.55;for(let i=0;i<38;i++){const x=50+q()*600,y=50+q()*370;if(is(x/TS|0,y/TS|0,'i')&&is((x+46)/TS|0,(y-24)/TS|0,'i'))line(c,i%3?'#c3e6ec':'#e9f8f8',i%3?2:4,x,y,x+20+q()*24,y-10-q()*12)}c.globalAlpha=1}
+ const sea=r==='wood'?['#7fb9a4','#1f6470']:['#f3e6c8','#25727c'];
+ flat('w~=',sea[0],r==='wood'?3:5);flat('w~=',sea[1],0);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*TS,Y=y*TS,t=tile(r,x,y);
+  if('w~='.includes(t)){c.globalAlpha=.5;for(let i=0;i<2;i++){const a=X+6+q()*24,b=Y+8+q()*32;line(c,'#63b0b0',2,a,b,a+5,b-2,a+10,b)}c.globalAlpha=1}
+  if('.s'.includes(t)&&r!=='ruins'&&r!=='ice'){
+   const n=q();if(r==='beach'){if(n<.12){oval(c,X+14+q()*20,Y+14+q()*20,4,3,'#fbe9cd')}else if(n<.3)line(c,'#c98c66',2,X+8,Y+30,X+18,Y+27,X+30,Y+30)}
+   else{for(let i=0;i<2+n*3;i++){const a=X+6+q()*36,b=Y+10+q()*32;line(c,R.leaf[2],2,a-3,b-5,a,b,a+3,b-6)}if(n>.72&&r!=='head'||n>.9){const a=X+10+q()*26,b=Y+12+q()*22,f=r==='wood'?'#e9d9c0':q()<.5?'#f6d3c4':'#f2c14e';for(let i=0;i<4;i++)oval(c,a+Math.cos(i*1.57)*3.2,b+Math.sin(i*1.57)*3.2,2.6,2.6,f);oval(c,a,b,1.8,1.8,'#a4412f')}}}
+  if(t==='^'||t==='L'){const lite=r==='head';c.fillStyle=lite?'#6f5a5c':'#8d6a62';c.fillRect(X,Y,TS+1,TS+1);if(!lite||q()<2){for(let i=0;i<3;i++)box(c,X+q()*26,Y+4+i*15,16+q()*12,11,4,i%2?'#a07c70':'#7a5a57')}
+   if(!is(x,y-1,'^L')){box(c,X-1,Y-2,TS+2,12,5,r==='head'?'#84a068':'#7f9c67');for(let i=0;i<4;i++)oval(c,X+6+i*12,Y+10,6,4+q()*4,r==='head'?'#84a068':'#7f9c67')}}
+  if(r==='beach'&&t==='~'&&y<2){c.fillStyle='#b9e2de';for(let i=0;i<4;i++)c.fillRect(X+4+i*12,Y,3+q()*4,TS);if(y===1){for(let i=0;i<5;i++)oval(c,X+5+i*10,Y+46,8,6,'#eaf6ef')}}
+ }})}
+
+function draw(now){
+ const r=S.room,R=ROOMS[r],lit=S.f.lit;g.setTransform(Q,0,0,Q,0,0);put(ground(r),0,0);
+ let px=S.x,py=S.y,walk=0;if(anim&&!anim.wait){const t=anim.t;px=anim.fx+(S.x-anim.fx)*t;py=anim.fy+(S.y-anim.fy)*t;walk=tile(r,S.x,S.y)==='i'?0:(S.steps%2?t:-t)}
+ const L=[];const add=(y,fn)=>L.push([y,fn]);
+ // things lying on the ground
+ if(r==='meadow')PLATES.forEach(([x,y])=>{const on=rock(x,y)>=0;oval(g,x*TS+24,y*TS+28,21,16,'#4e6b42');oval(g,x*TS+24,y*TS+30,17,12,on?'#f0c55a':'#38513a')});
+ if(r==='beach'&&S.f.bridge)for(let i=0;i<8;i++){box(g,10*TS-6+i*13.4,5*TS+5,12,40,2,'#7a4e36');box(g,10*TS-6+i*13.4,5*TS+4,11,36,2,i%2?'#c98a57':'#b97b4b')}
+ if(r==='beach'&&!S.f.bridge)for(const x of[10*TS-2,12*TS-8]){box(g,x,5*TS,9,16,3,'#6b4634');box(g,x,5*TS+30,9,16,3,'#6b4634')}
+ if(S.f.ladder)for(let y=0;y<H;y++)if(tile(r,7,y)==='L'){const X=7*TS,Y=y*TS;line(g,'#ecd9ae',3,X+12,Y,X+12,Y+48);line(g,'#ecd9ae',3,X+36,Y,X+36,Y+48);for(let i=0;i<4;i++)line(g,'#c98a57',4,X+12,Y+6+i*12,X+36,Y+6+i*12)}
+ if(r==='head'&&!S.f.ladder){oval(g,7*TS+24,9*TS+8,17,8,'#7a4e36');oval(g,7*TS+24,9*TS+5,17,8,'#ecd9ae');oval(g,7*TS+24,9*TS+5,8,3.5,'#a87b4d')}
+ if(r==='ruins'){line(g,'#6a5676',3,6*TS+24,7*TS+44,1*TS+30,7*TS+44,1*TS+30,4*TS+24,30,4*TS+24);if(S.f.door)line(g,'#ffe9a3',2,6*TS+24,7*TS+44,1*TS+30,7*TS+44,1*TS+30,4*TS+24,30,4*TS+24)}
+ for(const i of ITEMS)if(i.r===r&&!S.got.includes(i.id)){const X=i.x*TS,Y=i.y*TS;if(i.k==='lens'){const z=Math.sin(now/300)*3;put(lens(),X+8,Y+4+z);line(g,'#fff',2,X+38,Y+4,X+38,Y+12);line(g,'#fff',2,X+34,Y+8,X+42,Y+8)}else put(plank(),X,Y)}
+ // standing things, sorted by row
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=tile(r,x,y),X=x*TS,Y=y*TS,v=(x*7+y*13+x*y)%3;
+  if(t==='T')add(y,()=>put(tree(r,v),X-12+(v-1)*3,Y-(y===9?8:38)));
+  else if(t==='#'&&r==='ice')add(y,()=>put(rockS(r,v),X-4,Y-8));
+  else if(t==='H'||t==='#')add(y,()=>put(wall(r),X,Y-16));
+  else if(t==='P')add(y,()=>put(pillar(),X,Y-34));
+  else if(t==='G')add(y,()=>{if(S.f.gate){box(g,X+14,Y-14,20,8,2,'#5b3a2e')}else{for(let i=0;i<4;i++)box(g,X+16,Y-14+i*15,16,17,2,i%2?'#8c5737':'#a56a42');box(g,X+12,Y+4,24,6,2,'#3f3a44');box(g,X+12,Y+30,24,6,2,'#3f3a44')}});
+  else if(t==='V'&&!S.f.thorns)add(y,()=>{for(let i=0;i<5;i++){g.strokeStyle=i%2?'#7b3450':'#542640';g.lineWidth=6;g.beginPath();g.moveTo(X-2+i*3,Y+46-i*7);g.bezierCurveTo(X+14,Y-14+i*12,X+32,Y+54-i*9,X+50,Y+6+i*8);g.stroke()}for(let i=0;i<6;i++)poly(g,'#e0a7a0',X+5+i*7,Y+14+(i%3)*11,X+9+i*7,Y+5+(i%3)*11,X+12+i*7,Y+15+(i%3)*11)});
+  else if(t==='D')add(y,()=>{if(S.f.door)box(g,X,Y-16,48,12,2,'#5a4965');else{box(g,X,Y-16,48,64,2,'#443650');box(g,X+4,Y-10,18,56,2,'#6c5673');box(g,X+26,Y-10,18,56,2,'#6c5673');put(mark('star','#a48fa5'),X+10,Y+2)}});
+  else if(t==='O')add(y,()=>{const s=tower(!!lit);g.drawImage(s,X+24-74,Y+48-190.5,148,198)});
+ }
+ if(r==='meadow')S.b.forEach((b,i)=>{let[x,y]=b;if(anim&&anim.b===i){x-=anim.d[0]*(1-anim.t);y-=anim.d[1]*(1-anim.t)}add(y,()=>put(boulder(),x*TS-2,y*TS-4))});
+ for(const e of ENTS)if(e.r===r){const X=e.x*TS,Y=e.y*TS;add(e.y,()=>{
+  if(e.k==='sign')put(sign(),X,Y-6);
+  if(e.k==='otter')put(otter(),X,Y-12+Math.sin(now/500));
+  if(e.k==='boat')put(boat(),X-26,Y-10);
+  if(e.k==='tablet')put(slab(SUIT[e.n],S.notes.includes(e.n)),X,Y-14);
+  if(e.k==='bell'){const on=S.f.thorns||S.seq.includes(e.b),w=now-(e.ring||-1e4);if(w<700){g.globalAlpha=1-w/700;g.strokeStyle='#ffe9a3';g.lineWidth=3;g.beginPath();g.arc(X+22,Y+18,20+w/14,0,7);g.stroke();g.globalAlpha=1}put(slab(e.b,on),X,Y-14)}
+  if(e.k==='source'){oval(g,X+28,Y+42,20,6,SH);box(g,X+8,Y+16,32,28,4,'#5a4965');box(g,X+8,Y+16,22,28,4,'#7d6883');box(g,X+10,Y-2,28,24,6,'#a8641f');oval(g,X+22,Y+10,9,9,'#fff0a8')}
+  if(e.k==='pedestal'){oval(g,X+28,Y+42,18,6,SH);box(g,X+10,Y+18,28,26,3,'#5a4965');box(g,X+10,Y+18,19,26,3,'#8b7690');oval(g,X+24,Y+18,17,6,'#c6b5c5');if(S.f.placed)put(lens(),X+8,Y-10);else oval(g,X+24,Y+18,9,3,'#443650')}
+  if(e.k==='eye'){oval(g,X+28,Y+42,20,6,SH);box(g,X+4,Y+4,40,40,8,'#5a4965');box(g,X+4,Y+4,34,40,8,'#8b7690');if(S.f.door){oval(g,X+22,Y+23,14,10,'#fff6cf');oval(g,X+22,Y+23,6,8,'#ea5138');oval(g,X+22,Y+23,2.5,5,'#2a1c2e')}else{g.strokeStyle='#443650';g.lineWidth=3;g.beginPath();g.arc(X+22,Y+15,13,.5,2.64);g.stroke()}}
+  if(e.k==='mirror'){const s=S.m[e.m];oval(g,X+27,Y+41,20,6,SH);oval(g,X+24,Y+37,17,8,'#5a4965');oval(g,X+24,Y+34,17,8,'#8b7690');
+   const a=s<0?[X+7,Y+4,X+41,Y+36]:[X+7,Y+36,X+41,Y+4];line(g,'#a8641f',11,...a);line(g,'#8fdbe0',6,...a);line(g,'#f0ffff',2,a[0]+4,a[1]-(s<0?-1:5),a[2]-14,a[3]-(s<0?16:-11))}
+ })}
+ add(py+.01,()=>wick(px*TS,py*TS,S.d,walk));
+ L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
+ // dusk, with Wick's lantern keeping a warm circle clear
+ const cx=px*TS+26,cy=py*TS+22,n=R.night*(lit?.35:1),sh=g.createRadialGradient(cx,cy,40,cx,cy,250);sh.addColorStop(0,`rgba(255,196,110,${n*.35})`);sh.addColorStop(.45,`rgba(40,34,86,${n*.45})`);sh.addColorStop(1,`rgba(24,22,72,${n})`);g.fillStyle=sh;g.fillRect(0,0,720,480);
+ if(r==='ruins'){const b=beam().pts.map(p=>[p[0]*TS+24,p[1]*TS+20]).flat();line(g,'#ffe08a55',15,...b);line(g,'#ffeeb0',6,...b);line(g,'#fff',2,...b)}
+ if(r==='wood'||r==='head')for(let i=0;i<12;i++){const a=now/2400+i*2.1;g.globalAlpha=.4+.6*Math.abs(Math.sin(now/700+i));oval(g,60+(i*173)%600+Math.sin(a)*26,90+(i*97)%330+Math.cos(a*1.3)*18,2.4,2.4,'#fff2a0')}g.globalAlpha=1;
+ if(lit&&r==='head'){const a=now/2600,X=312,Y=38;for(const o of[0,Math.PI]){const z=g.createRadialGradient(X,Y,10,X,Y,620);z.addColorStop(0,'#fff3b0cc');z.addColorStop(1,'#fff3b000');g.fillStyle=z;g.beginPath();g.moveTo(X,Y);g.lineTo(X+Math.cos(a+o-.13)*700,Y+Math.sin(a+o-.13)*700);g.lineTo(X+Math.cos(a+o+.13)*700,Y+Math.sin(a+o+.13)*700);g.fill()}oval(g,X,Y+4,15,15,'#fffbe0');
+  const k=Math.min(1,(now-ending)/5000);for(const[x,y,s]of[[600,18,1],[90,30,.8],[25,190,.7]]){g.save();g.translate(x-(1-k)*50*(x>360?-1:1),y);g.scale(s,s);poly(g,'#7a4e36',-16,8,16,8,10,16,-10,16);poly(g,'#f7ecd0',-1,-18,-1,6,-14,6);poly(g,'#ea5138',2,-14,2,6,12,6);g.restore()}}
+ // prompt over whatever Wick can use
+ const u=!busy()&&!anim&&facing();if(u){const X=u[0]*TS+24,Y=Math.max(20,u[1]*TS-20+Math.sin(now/260)*2);box(g,X-12,Y-13,24,24,7,'#f7ecd0');poly(g,'#f7ecd0',X-5,Y+10,X+5,Y+10,X,Y+16);g.fillStyle='#b2331d';g.font='700 16px Andika,Verdana,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('E',X,Y)}
+}
+
+/* ---------- Loop and input ---------- */
+let last=0;
+function frame(now){
+ const dt=Math.min(50,now-last);last=now;
+ if(playing&&!S.f.lit&&!document.hidden)S.ms+=dt;
+ if(anim&&!anim.wait){anim.t+=dt/anim.len;if(anim.t>=1)landed()}
+ if(!anim&&!busy()){
+  if(held.length){path=[];step(held[held.length-1])}
+  else if(path.length){const p=path.shift();if(p.use){S.d=[p.use[0]-S.x,p.use[1]-S.y];use()}else if(!step(p))path=[]}
+ }
+ draw(now);requestAnimationFrame(frame);
+}
+const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const d=KEYS[e.code];if(d&&playing&&$('panel').hidden&&$('end').hidden){e.preventDefault();if(!held.includes(d)&&!e.repeat)held.push(d);if(queue.length)held=[];return}
+ if(e.code==='Escape'&&!$('panel').hidden)return closePanel();
+ if((e.code==='KeyE'||e.code==='Space'||e.code==='Enter')&&playing&&$('panel').hidden&&$('end').hidden){
+  if(e.code!=='KeyE'&&document.activeElement?.closest('header'))return;
+  e.preventDefault();if(!e.repeat)use()}
+});
+addEventListener('keyup',e=>{const d=KEYS[e.code];if(d)held=held.filter(h=>h!==d)});
+addEventListener('blur',()=>held=[]);
+cv.onpointerdown=e=>{const b=cv.getBoundingClientRect();tap(Math.floor((e.clientX-b.left)/b.width*W),Math.floor((e.clientY-b.top)/b.height*H))};
+document.querySelectorAll('#pad [data-d]').forEach(b=>{const d=b.dataset.d.split(',').map(Number);b.onpointerdown=e=>{e.preventDefault();if(queue.length)return advance();held=[d]};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>held=[];b.oncontextmenu=e=>e.preventDefault()});
+$('act').onclick=use;$('talk').onclick=()=>{advance();$('talk').blur()};
+$('journal').onclick=()=>{if(playing&&!busy())journal()};
+$('hint').onclick=()=>{if(busy())return;const h=HINTS[S.room](S),k=S.room+h.length,i=Math.min(S.hint[k]??0,h.length-1);S.hint[k]=i+1;say(`Hint ${i+1} of ${h.length}`,h[i]);$('hint').blur()};
+$('reset').onclick=()=>{if(busy()||anim)return;S.b=BOULDERS.map(b=>[...b]);S.x=0;S.y=5;path=[];$('reset').blur();save()};
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',sound);$('sound').blur()};
+function begin(neu){wake();if(neu){S=fresh();ending=0}playing=true;queue=[];show();$('title').hidden=$('end').hidden=true;document.activeElement?.blur();refresh();save();
+ if(!S.steps)say('Wick','The lighthouse has gone dark. I should go and see to the lamp.','Maybe that otter by the river knows something.')}
+$('start').onclick=()=>begin(!saved);$('again').onclick=$('replay').onclick=()=>begin(true);
+$('stay').onclick=()=>{$('end').hidden=true;$('stay').blur()};
+const fit=()=>{const b=$('stage').getBoundingClientRect(),w=Math.max(200,Math.min(b.width-42,(b.height-22)*1.5,1200));$('frame').style.width=w+'px';$('frame').style.height=w/1.5+'px'};
+const ro=new ResizeObserver(fit);ro.observe($('stage'));fit();
+let saved=false;
+function boot(d){
+ let j=d&&d.room?d:null;if(!j)try{j=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(j&&ROOMS[j.room]&&j.steps){saved=true;S=Object.assign(fresh(),j);$('start').textContent='Continue';$('again').hidden=false}
+ else{S=fresh();S.room='head';S.x=9;S.y=6;S.d=[-1,0]} // title picture
+ requestAnimationFrame(frame);
+}
+window.claude?.hot?.snapshot?.(()=>playing?S:{});
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
